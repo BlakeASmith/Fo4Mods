@@ -42,10 +42,16 @@ quest.VirtualMachineAdapter = new QuestAdapter
     Scripts = { new ScriptEntry { Name = "EH_MainQuest" } }
 };
 
-mod.Messages.AddNew("EH_MsgHolotapeRoot").Description = "Eyebot Hauler holotape.";
-mod.Messages.AddNew("EH_MsgDropStarted").Description = "Drop started.";
-mod.Messages.AddNew("EH_MsgRecallStarted").Description = "Recall started.";
-mod.Messages.AddNew("EH_MsgNoHauler").Description = "No hauler.";
+mod.Activators.AddNew("EH_WaitMarker").Name = "Hauler wait marker";
+
+mod.Messages.AddNew("EH_MsgHolotapeRoot").Description = "Legacy holotape root.";
+mod.Messages.AddNew("EH_MsgDropStarted").Description = "The hauler is en route to unload at this workshop.";
+mod.Messages.AddNew("EH_MsgRecallStarted").Description = "Legacy.";
+mod.Messages.AddNew("EH_MsgNoHauler").Description = "No hauler is available.";
+mod.Messages.AddNew("EH_MsgRoot").Description = "Hauler command root.";
+mod.Messages.AddNew("EH_MsgSendTo").Description = "Send hauler to:";
+mod.Messages.AddNew("EH_MsgTravelBusy").Description = "The hauler is already traveling.";
+mod.Messages.AddNew("EH_MsgAddedLocation").Description = "Marked this spot as a hauler wait point.";
 
 mod.Packages.AddNew("EH_PackFollow");
 mod.Packages.AddNew("EH_PackTravelWorkshop");
