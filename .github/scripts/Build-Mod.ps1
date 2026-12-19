@@ -219,7 +219,7 @@ if ($modJson.fomodArtifactZip) {
     $baseData = Join-Path $fomodStage 'base\Data'
     New-Item -ItemType Directory -Force -Path (Join-Path $baseData 'Scripts\User'), (Join-Path $baseData 'CarePackage') | Out-Null
     Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
-    Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\User\'
+    Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\User\')
     New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $baseData 'CarePackage\CarePackage.ini') -LockpickCount $lockpickForMain
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
