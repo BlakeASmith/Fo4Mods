@@ -1,0 +1,9 @@
+FormKey: 000800:EyebotHauler.esp
+EditorID: EH_RecallHolotape
+VirtualMachineAdapter:
+  Scripts:
+  - Name: EH_Holotape
+Name:
+  TargetLanguage: English
+  Value: Eyebot Hauler Control
+Weight: 0.1

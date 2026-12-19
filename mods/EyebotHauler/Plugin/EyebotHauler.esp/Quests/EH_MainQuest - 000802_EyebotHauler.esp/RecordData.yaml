@@ -1,0 +1,10 @@
+FormKey: 000802:EyebotHauler.esp
+EditorID: EH_MainQuest
+VirtualMachineAdapter:
+  Scripts:
+  - Name: EH_MainQuest
+  Script:
+    Name: ''
+Name:
+  TargetLanguage: English
+  Value: Eyebot Hauler

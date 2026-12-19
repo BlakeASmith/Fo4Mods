@@ -1,0 +1,11 @@
+SpriggitSource:
+  PackageName: Spriggit.Yaml.Fallout4
+  Version: 0.41
+ModKey: EyebotHauler.esp
+GameRelease: Fallout4
+ModHeader:
+  Author: Fo4Mods
+  Description: Standalone Eyebot pack-mule companion.
+  MasterReferences:
+  - Master: Fallout4.esm
+    FileSize: 0

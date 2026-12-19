@@ -1,0 +1,66 @@
+name: Build FO4 mods
+
+on:
+  push:
+    branches: [main, 'cursor/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fo4mods-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        mod: [EyebotHauler]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Caprica
+        id: cache-caprica
+        uses: actions/cache@v4
+        with:
+          path: .tools/Caprica
+          key: caprica-0.3.0a-${{ runner.os }}
+
+      - name: Cache Spriggit CLI
+        id: cache-spriggit
+        uses: actions/cache@v4
+        with:
+          path: .tools/SpriggitCLI
+          key: spriggit-0.41.0-${{ runner.os }}
+
+      - name: Fetch Caprica
+        if: steps.cache-caprica.outputs.cache-hit != 'true'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Force -Path .tools | Out-Null
+          gh release download 0.3.0a -R KrisV-777/Caprica --pattern Caprica.zip --dir .tools --clobber
+          Expand-Archive -Path .tools/Caprica.zip -DestinationPath .tools/Caprica -Force
+
+      - name: Fetch Spriggit CLI
+        if: steps.cache-spriggit.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .tools | Out-Null
+          Invoke-WebRequest -Uri https://github.com/Mutagen-Modding/Spriggit/releases/download/0.41.0/SpriggitCLI.zip -OutFile .tools/SpriggitCLI.zip
+          Expand-Archive -Path .tools/SpriggitCLI.zip -DestinationPath .tools/SpriggitCLI -Force
+
+      - name: Build ${{ matrix.mod }}
+        shell: pwsh
+        run: .github/scripts/Build-Mod.ps1 -ModId ${{ matrix.mod }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.mod }}-steamdeck
+          path: mods/${{ matrix.mod }}/dist/${{ matrix.mod }}.zip

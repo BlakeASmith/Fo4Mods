@@ -1,0 +1,9 @@
+{
+  "id": "EyebotHauler",
+  "name": "Eyebot Hauler",
+  "pluginFile": "EyebotHauler.esp",
+  "spriggitInput": "Plugin/EyebotHauler.esp",
+  "artifactZip": "EyebotHauler.zip",
+  "scriptsSource": "Scripts/Source/User",
+  "scriptsOutputNamespace": "User"
+}
