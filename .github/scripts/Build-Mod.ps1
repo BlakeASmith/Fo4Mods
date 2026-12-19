@@ -23,13 +23,13 @@ if (-not $ForgeRoot) { throw 'F4FORGE_ROOT must point to a Fallout4-Forge checko
 $toolsRoot = if ($env:F4FORGE_TOOLS) { $env:F4FORGE_TOOLS } else { Join-Path $env:RUNNER_TEMP 'f4forge-tools' }
 $importBase = Join-Path $RepoRoot 'shared\papyrus\import\Base'
 
-$compileJson = python -m f4forge papyrus compile caprica $src --out $scriptsOut --import-dir $importBase --compiler caprica --no-cache --pretty 2>&1 | Out-String
+$compileJson = python -m f4forge papyrus compile $src --out $scriptsOut --import-dir $importBase --compiler caprica --no-cache --pretty 2>&1 | Out-String
 if ($LASTEXITCODE -ne 0) {
     Write-Host $compileJson
     throw "f4forge papyrus compile failed"
 }
 $report = $compileJson | ConvertFrom-Json
-if ($report.errors -and $report.errors.Count -gt 0) {
+if ($report.errors -gt 0) {
     Write-Host $compileJson
     throw "Papyrus compile errors"
 }
