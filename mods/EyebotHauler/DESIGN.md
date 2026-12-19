@@ -3,7 +3,8 @@
 ## Behavior
 
 - The hauler does **not** follow the player. It **waits** at destinations.
-- Commands come from the **holotape** (auto-granted on load). First spawn happens when you **send** the hauler somewhere.
+- Commands come from the **holotape** misc item **Eyebot Hauler Control** (auto-granted when `EH_MainQuest` runs — **Start Game Enabled**). Re-grants on location change (helps SKK Fast Start). Check **Inventory → Misc**, not only the Holotapes tab until the plugin record is a true Holotape type in CK.
+- First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
 - **Workshop unload**: travels to the settlement workbench container, deposits (keeps weapon/ammo), then **stays there** waiting.

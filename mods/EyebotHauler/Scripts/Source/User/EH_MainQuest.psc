@@ -30,6 +30,15 @@ Function Startup()
     if !IsRunning()
         Start()
     endif
+    RegisterForRemoteEvent(Game.GetPlayer(), "OnLocationChange")
+    GrantControlHolotapeIfNeeded()
+EndFunction
+
+Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
+    GrantControlHolotapeIfNeeded()
+EndEvent
+
+Function GrantControlHolotapeIfNeeded()
     Actor player = Game.GetPlayer()
     Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     if holotape && player.GetItemCount(holotape, false) == 0

@@ -8,3 +8,6 @@ VirtualMachineAdapter:
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler
+Data:
+  Flags:
+  - StartGameEnabled
