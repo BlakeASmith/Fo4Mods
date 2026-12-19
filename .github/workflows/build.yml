@@ -18,7 +18,7 @@ jobs:
   build:
     strategy:
       matrix:
-        mod: [CarePackage, EyebotHauler]
+        mod: [StarterLockpicks, EyebotHauler]
     uses: ./.github/workflows/build-mod-reusable.yml
     with:
       mod: ${{ matrix.mod }}

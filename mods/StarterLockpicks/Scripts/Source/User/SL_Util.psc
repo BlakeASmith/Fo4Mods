@@ -1,4 +1,4 @@
-Scriptname CP_Util extends ScriptObject Hidden
+Scriptname SL_Util extends ScriptObject Hidden
 
 int Function GetItemCount(string asItemKey) global
     if asItemKey == "" || asItemKey == "None"
@@ -36,7 +36,7 @@ Function GiveConfiguredItem(Actor akPlayer, string asItemKey) global
 EndFunction
 
 int Function GetLockpickCount() global
-    GlobalVariable g = Game.GetFormFromFile(0x00000800, "CarePackage.esp") as GlobalVariable
+    GlobalVariable g = Game.GetFormFromFile(0x00000800, "StarterLockpicks.esp") as GlobalVariable
     if g
         return g.GetValue() as int
     endif

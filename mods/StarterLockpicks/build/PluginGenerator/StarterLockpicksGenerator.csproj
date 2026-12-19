@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <RootNamespace>Fo4Mods.CarePackage</RootNamespace>
+    <RootNamespace>Fo4Mods.StarterLockpicks</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>

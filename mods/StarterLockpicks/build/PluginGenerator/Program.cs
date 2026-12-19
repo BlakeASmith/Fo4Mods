@@ -14,19 +14,19 @@ var raw = ArgsIndex("--lockpick");
 if (raw != null && int.TryParse(raw, out var n) && n >= 0)
     lockpickCount = n;
 
-var mod = new Fallout4Mod(ModKey.FromFileName("CarePackage.esp"), Fallout4Release.Fallout4);
+var mod = new Fallout4Mod(ModKey.FromFileName("StarterLockpicks.esp"), Fallout4Release.Fallout4);
 mod.ModHeader.Author = "Fo4Mods";
-mod.ModHeader.Description = "Configurable starter inventory care package.";
+mod.ModHeader.Description = "Configurable bobby pin count at new-game start.";
 
-var lockpickGlobal = mod.Globals.AddNewFloat("CP_LockpickCount");
+var lockpickGlobal = mod.Globals.AddNewFloat("SL_LockpickCount");
 lockpickGlobal.Data = lockpickCount;
 
-var quest = mod.Quests.AddNew("CP_MainQuest");
-quest.Name = "Starter Care Package";
-quest.StartGameEnabled = true;
+var quest = mod.Quests.AddNew("SL_MainQuest");
+quest.Name = "Starter Lockpicks";
+quest.QuestData.StartGameEnabled = true;
 quest.VirtualMachineAdapter = new QuestAdapter
 {
-    Scripts = { new ScriptEntry { Name = "CP_MainQuest" } }
+    Scripts = { new ScriptEntry { Name = "SL_MainQuest" } }
 };
 
 mod.WriteToBinary(outputPath);

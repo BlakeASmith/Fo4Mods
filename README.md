@@ -36,9 +36,9 @@ Local build (after fetching tools into `.tools/` as in CI):
 
 Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/`, Scripts under `Data/Scripts/User/`).
 
-## Starter Care Package
+## Starter Lockpicks
 
-Separate mod under `mods/CarePackage/` (own scripts, `mod.json`, FOMOD, and `mods/CarePackage/build/PluginGenerator/` for the `.esp`). On a new game, grants a small inventory care package (default **2 bobby pins**). Configure via `Config/CarePackage.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `CarePackage.zip` and `CarePackage-FOMOD.zip`.
+Separate mod under `mods/StarterLockpicks/` (own scripts, `mod.json`, FOMOD, and `mods/StarterLockpicks/build/PluginGenerator/` for the `.esp`). On a new game, adds **bobby pins** (default **2**). Configure via `Config/StarterLockpicks.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `StarterLockpicks.zip` and `StarterLockpicks-FOMOD.zip`.
 
 ## Downloads (GitHub Releases)
 
@@ -46,10 +46,10 @@ Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/r
 
 **Cut a release**
 
-- Push an annotated tag: `CarePackage-v0.1.0` or `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
+- Push an annotated tag: `StarterLockpicks-v0.1.0` or `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
 - Or run the **Release mod zip** workflow (Actions → workflow_dispatch) with mod id + version.
 
-Each release includes every zip built under `mods/<ModId>/dist/` (plain install + FOMOD for Care Package when applicable).
+Each release includes every zip built under `mods/<ModId>/dist/` (plain install + FOMOD for Starter Lockpicks when applicable).
 
 ## Adding another mod
 

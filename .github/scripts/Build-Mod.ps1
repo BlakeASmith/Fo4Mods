@@ -124,7 +124,7 @@ function Invoke-PluginGenerator {
     if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed ($GeneratorProject)" }
 }
 
-function New-CarePackageIni {
+function New-ConfigIniWithLockpick {
     param(
         [string]$TemplatePath,
         [string]$OutPath,
@@ -201,7 +201,7 @@ Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\User\')
 if ($modJson.configIni -and $modJson.configIniDataPath) {
     $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
-    New-CarePackageIni -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain
+    New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
 Write-Host "Built $zipPath"
@@ -222,7 +222,7 @@ if ($modJson.fomodArtifactZip) {
     Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
     Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\User\')
     if ($iniDataRel) {
-        New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain
+        New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain
     }
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
@@ -235,7 +235,7 @@ if ($modJson.fomodArtifactZip) {
         Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $n }
         Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
         if ($iniDataRel) {
-            New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $n
+            New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $n
         }
     }
     $fomodZip = Join-Path $dist $modJson.fomodArtifactZip

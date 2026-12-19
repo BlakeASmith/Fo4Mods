@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/ModOrganizer2/modorganizer-basic_installer/master/dtd/ModuleConfig3.0.xsd">
-  <moduleName>Starter Care Package</moduleName>
+  <moduleName>Starter Lockpicks</moduleName>
   <installSteps order="Explicit">
     <installStep name="Bobby pin count">
       <optionalFileGroups order="Explicit">

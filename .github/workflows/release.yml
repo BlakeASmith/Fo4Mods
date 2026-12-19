@@ -11,7 +11,7 @@ on:
         required: true
         type: choice
         options:
-          - CarePackage
+          - StarterLockpicks
           - EyebotHauler
       version:
         description: Semver (e.g. 0.1.0)
