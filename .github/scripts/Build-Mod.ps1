@@ -23,40 +23,53 @@ function Get-CapricaExe {
     throw 'Caprica.exe not found (set CAPRICA_EXE or install via f4forge tools sync)'
 }
 
+function Get-CapricaStageRoot {
+    $base = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
+    return Join-Path $base ("f4{0}" -f (Get-Random -Maximum 999999999))
+}
+
 function Invoke-CapricaFile {
     param(
         [string]$CapricaExe,
-        [string]$PscPath,
-        [string]$StageSourceDir,
+        [string]$SourceDir,
+        [string]$RelName,
         [string]$ImportDir,
         [string]$FlagsFile,
         [string]$OutDir,
-        [int]$MaxAttempts = 5
+        [int]$MaxAttempts = 8
     )
-    $name = [IO.Path]::GetFileName($PscPath)
     $attempt = 0
     while ($attempt -lt $MaxAttempts) {
         $attempt++
-        New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-        $imp = "$StageSourceDir;$ImportDir"
-        & $CapricaExe -g fallout4 --async-read 0 --async-write 0 -f $FlagsFile -i $imp -o $OutDir --ignorecwd $PscPath 2>&1 | Tee-Object -Variable capricaLog | Out-Host
-        $text = ($capricaLog | Out-String)
-        if ($text -match 'resource deadlock would occur|ios_base::failbit') {
-            if ($attempt -lt $MaxAttempts) {
-                Write-Host "Caprica $name attempt $attempt transient failure; retrying..."
-                continue
+        $stageRoot = Get-CapricaStageRoot
+        try {
+            New-Item -ItemType Directory -Force -Path $stageRoot, $OutDir | Out-Null
+            Copy-Item -Path (Join-Path $SourceDir '*.psc') -Destination $stageRoot -Force
+            $psc = Join-Path $stageRoot $RelName
+            if (-not (Test-Path $psc)) { throw "Missing script $RelName" }
+            $imp = "$stageRoot;$ImportDir"
+            & $CapricaExe -g fallout4 --async-read 0 --async-write 0 -f $FlagsFile -i $imp -o $OutDir --ignorecwd $psc 2>&1 | Tee-Object -Variable capricaLog | Out-Host
+            $text = ($capricaLog | Out-String)
+            if ($text -match 'resource deadlock would occur|ios_base::failbit') {
+                if ($attempt -lt $MaxAttempts) {
+                    Write-Host "Caprica $RelName attempt $attempt transient failure; new stage..."
+                    continue
+                }
             }
+            if ($LASTEXITCODE -ne 0) {
+                throw "Caprica failed on $RelName (exit $LASTEXITCODE)"
+            }
+            $pex = Join-Path $OutDir ([IO.Path]::ChangeExtension($RelName, '.pex'))
+            if (-not (Test-Path $pex)) {
+                throw "Caprica did not emit $pex"
+            }
+            return
         }
-        if ($LASTEXITCODE -ne 0) {
-            throw "Caprica failed on $name (exit $LASTEXITCODE)"
+        finally {
+            Remove-Item $stageRoot -Recurse -Force -ErrorAction SilentlyContinue
         }
-        $pex = Join-Path $OutDir ([IO.Path]::ChangeExtension($name, '.pex'))
-        if (-not (Test-Path $pex)) {
-            throw "Caprica did not emit $pex"
-        }
-        return
     }
-    throw "Caprica failed on $name after $MaxAttempts attempts"
+    throw "Caprica failed on $RelName after $MaxAttempts attempts"
 }
 
 function Invoke-CapricaCompile {
@@ -68,18 +81,8 @@ function Invoke-CapricaCompile {
         [string]$OutDir,
         [string[]]$CompileOrder
     )
-    $stageRoot = Join-Path $env:TEMP ("f4m-src-{0}" -f (Get-Random))
-    try {
-        New-Item -ItemType Directory -Force -Path $stageRoot | Out-Null
-        Copy-Item -Path (Join-Path $SourceDir '*.psc') -Destination $stageRoot -Force
-        foreach ($rel in $CompileOrder) {
-            $psc = Join-Path $stageRoot $rel
-            if (-not (Test-Path $psc)) { throw "Missing script $rel" }
-            Invoke-CapricaFile -CapricaExe $CapricaExe -PscPath $psc -StageSourceDir $stageRoot -ImportDir $ImportDir -FlagsFile $FlagsFile -OutDir $OutDir
-        }
-    }
-    finally {
-        Remove-Item $stageRoot -Recurse -Force -ErrorAction SilentlyContinue
+    foreach ($rel in $CompileOrder) {
+        Invoke-CapricaFile -CapricaExe $CapricaExe -SourceDir $SourceDir -RelName $rel -ImportDir $ImportDir -FlagsFile $FlagsFile -OutDir $OutDir
     }
 }
 
