@@ -23,7 +23,7 @@ lockpickGlobal.Data = lockpickCount;
 
 var quest = mod.Quests.AddNew("SL_MainQuest");
 quest.Name = "Starter Lockpicks";
-quest.QuestData.StartGameEnabled = true;
+quest.Data = new QuestData { Flags = Quest.Flag.StartGameEnabled };
 quest.VirtualMachineAdapter = new QuestAdapter
 {
     Scripts = { new ScriptEntry { Name = "SL_MainQuest" } }
