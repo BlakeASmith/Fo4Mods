@@ -1,0 +1,11 @@
+SpriggitSource:
+  PackageName: Spriggit.Yaml.Fallout4
+  Version: 0.41
+ModKey: CarePackage.esp
+GameRelease: Fallout4
+ModHeader:
+  Author: Fo4Mods
+  Description: Configurable starter inventory items (care package) on new game.
+  MasterReferences:
+  - Master: Fallout4.esm
+    FileSize: 0

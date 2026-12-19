@@ -1,0 +1,94 @@
+name: Release FO4 mods
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fo4mods-release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        mod: [CarePackage, EyebotHauler]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Cache Spriggit CLI
+        id: cache-spriggit
+        uses: actions/cache@v4
+        with:
+          path: .tools/SpriggitCLI
+          key: spriggit-0.41.0-${{ runner.os }}
+
+      - name: Fetch Spriggit CLI
+        if: steps.cache-spriggit.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path .tools | Out-Null
+          Invoke-WebRequest -Uri https://github.com/Mutagen-Modding/Spriggit/releases/download/0.41.0/SpriggitCLI.zip -OutFile .tools/SpriggitCLI.zip
+          Expand-Archive -Path .tools/SpriggitCLI.zip -DestinationPath .tools/SpriggitCLI -Force
+
+      - name: Cache Fallout4-Forge
+        id: cache-f4forge
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/Fallout4-Forge
+            ${{ runner.temp }}/f4forge-tools
+          key: f4forge-main-${{ runner.os }}
+
+      - name: Setup Fallout4-Forge + Caprica
+        shell: pwsh
+        env:
+          F4FORGE_TOOLS: ${{ runner.temp }}/f4forge-tools
+        run: |
+          if (-not (Test-Path "$env:RUNNER_TEMP/Fallout4-Forge/.git")) {
+            git clone --depth 1 https://github.com/SenjuWoo/Fallout4-Forge.git "$env:RUNNER_TEMP/Fallout4-Forge"
+          }
+          python -m pip install -e "$env:RUNNER_TEMP/Fallout4-Forge"
+          python -m f4forge config --set "tools_root=$env:F4FORGE_TOOLS"
+          python -m f4forge tools sync --only caprica --approve
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          $caprica = Get-ChildItem $env:F4FORGE_TOOLS -Recurse -Filter 'Caprica.exe' | Select-Object -First 1
+          if (-not $caprica) { throw 'Caprica.exe missing after tools sync' }
+          "CAPRICA_EXE=$($caprica.FullName)" >> $env:GITHUB_ENV
+
+      - name: Build ${{ matrix.mod }}
+        shell: pwsh
+        env:
+          F4FORGE_TOOLS: ${{ runner.temp }}/f4forge-tools
+        run: .github/scripts/Build-Mod.ps1 -ModId ${{ matrix.mod }}
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.mod }}
+          path: mods/${{ matrix.mod }}/dist/*.zip
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release'
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist
+
+      - name: Attach zips to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/**

@@ -19,7 +19,7 @@ jobs:
     runs-on: windows-latest
     strategy:
       matrix:
-        mod: [EyebotHauler]
+        mod: [CarePackage, EyebotHauler]
     steps:
       - uses: actions/checkout@v4
 
@@ -81,3 +81,10 @@ jobs:
         with:
           name: ${{ matrix.mod }}-steamdeck
           path: mods/${{ matrix.mod }}/dist/${{ matrix.mod }}.zip
+
+      - name: Upload CarePackage FOMOD zip
+        if: matrix.mod == 'CarePackage'
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarePackage-FOMOD
+          path: mods/CarePackage/dist/CarePackage-FOMOD.zip

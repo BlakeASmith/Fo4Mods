@@ -1,0 +1,16 @@
+{
+  "id": "CarePackage",
+  "name": "Starter Care Package",
+  "pluginFile": "CarePackage.esp",
+  "spriggitInput": "Plugin/CarePackage.esp",
+  "artifactZip": "CarePackage.zip",
+  "fomodArtifactZip": "CarePackage-FOMOD.zip",
+  "scriptsSource": "Scripts/Source/User",
+  "scriptsOutputNamespace": "User",
+  "configIni": "Config/CarePackage.ini",
+  "fomodPresetCounts": [0, 2, 5, 10, 15, 20],
+  "compileOrder": [
+    "CP_Util.psc",
+    "CP_MainQuest.psc"
+  ]
+}

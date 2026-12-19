@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fomod>
+  <Name>Starter Care Package</Name>
+  <Author>Fo4Mods</Author>
+  <Version MachineVersion="1.0.0">1.0.0</Version>
+  <Description>Grants a small configurable care package when you begin a new game. Default is two bobby pins (lockpicks).</Description>
+</fomod>
