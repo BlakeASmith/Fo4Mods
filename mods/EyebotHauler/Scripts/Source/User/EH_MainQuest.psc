@@ -1,6 +1,17 @@
 Scriptname EH_MainQuest extends Quest
 
-EH_Constants Property Consts Auto
+int Property EH_StateWaiting = 0 AutoReadOnly
+int Property EH_StateTraveling = 1 AutoReadOnly
+int Property EH_StateEnRouteDrop = 2 AutoReadOnly
+int Property EH_SendDiamondCity = 0 AutoReadOnly
+int Property EH_SendGoodneighbor = 1 AutoReadOnly
+int Property EH_MaxCustomWaits = 8 AutoReadOnly
+int Property EH_ObjectiveHaulerMarker = 10 AutoReadOnly
+int Property EH_FormEnableDebugSpawn = 0x00000811 AutoReadOnly
+int Property EH_FormHaulerUnlocked = 0x00000812 AutoReadOnly
+int Property EH_FormMsgRootDebug = 0x0000080F AutoReadOnly
+int Property EH_FormMsgDebugSpawned = 0x00000813 AutoReadOnly
+float Property EH_TravelGameTimeHours = 4.0 AutoReadOnly
 
 Actor Property Hauler Auto hidden
 ObjectReference Property TravelDestination Auto hidden
@@ -47,7 +58,7 @@ Function GrantControlHolotapeIfNeeded()
 EndFunction
 
 bool Function IsTraveling()
-    return HaulerState == Consts.EH_StateTraveling || HaulerState == Consts.EH_StateEnRouteDrop
+    return HaulerState == EH_StateTraveling || HaulerState == EH_StateEnRouteDrop
 EndFunction
 
 bool Function CanIssueCommand()
@@ -65,7 +76,7 @@ Function ShowTravelBusy()
 EndFunction
 
 bool Function IsDebugMenuEnabled()
-    GlobalVariable flag = Game.GetFormFromFile(Consts.EH_FormEnableDebugSpawn, "EyebotHauler.esp") as GlobalVariable
+    GlobalVariable flag = Game.GetFormFromFile(EH_FormEnableDebugSpawn, "EyebotHauler.esp") as GlobalVariable
     if !flag
         return true
     endif
@@ -73,7 +84,7 @@ bool Function IsDebugMenuEnabled()
 EndFunction
 
 bool Function IsHaulerUnlocked()
-    GlobalVariable flag = Game.GetFormFromFile(Consts.EH_FormHaulerUnlocked, "EyebotHauler.esp") as GlobalVariable
+    GlobalVariable flag = Game.GetFormFromFile(EH_FormHaulerUnlocked, "EyebotHauler.esp") as GlobalVariable
     if !flag
         return true
     endif
@@ -81,7 +92,7 @@ bool Function IsHaulerUnlocked()
 EndFunction
 
 Function SetHaulerUnlocked(bool abUnlocked = true)
-    GlobalVariable flag = Game.GetFormFromFile(Consts.EH_FormHaulerUnlocked, "EyebotHauler.esp") as GlobalVariable
+    GlobalVariable flag = Game.GetFormFromFile(EH_FormHaulerUnlocked, "EyebotHauler.esp") as GlobalVariable
     if flag
         if abUnlocked
             flag.SetValue(1.0)
@@ -101,14 +112,14 @@ Function DebugSpawnHaulerAtPlayer()
     Actor player = Game.GetPlayer()
     Hauler.MoveTo(player)
     Hauler.Enable()
-    HaulerState = Consts.EH_StateWaiting
+    HaulerState = EH_StateWaiting
     TravelDestination = None
     SetHaulerUnlocked(true)
     Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
     endif
-    Message spawned = Game.GetFormFromFile(Consts.EH_FormMsgDebugSpawned, "EyebotHauler.esp") as Message
+    Message spawned = Game.GetFormFromFile(EH_FormMsgDebugSpawned, "EyebotHauler.esp") as Message
     if spawned
         spawned.Show()
     endif
@@ -129,10 +140,10 @@ bool Function EnsureHaulerExists()
 EndFunction
 
 ObjectReference Function GetBuiltInWaitMarker(int aiSendIndex)
-    if aiSendIndex == Consts.EH_SendDiamondCity
+    if aiSendIndex == EH_SendDiamondCity
         return Game.GetFormFromFile(0x00148B66, "Fallout4.esm") as ObjectReference
     endif
-    if aiSendIndex == Consts.EH_SendGoodneighbor
+    if aiSendIndex == EH_SendGoodneighbor
         return Game.GetFormFromFile(0x000625DA, "Fallout4.esm") as ObjectReference
     endif
     return None
@@ -150,7 +161,7 @@ Function AddWaitLocationAtPlayer()
         ShowTravelBusy()
         return
     endif
-    if CustomWaitMarkers.Length >= Consts.EH_MaxCustomWaits
+    if CustomWaitMarkers.Length >= EH_MaxCustomWaits
         return
     endif
     if !WaitMarkerBase
@@ -197,9 +208,9 @@ bool Function BeginTravelToMarker(ObjectReference akMarker)
         return false
     endif
     TravelDestination = akMarker
-    HaulerState = Consts.EH_StateTraveling
+    HaulerState = EH_StateTraveling
     StartTravelVisual()
-    StartTimerGameTime(Consts.EH_TravelGameTimeHours, 1)
+    StartTimerGameTime(EH_TravelGameTimeHours, 1)
     UpdateQuestMarkerDisplay()
     return true
 EndFunction
@@ -230,7 +241,7 @@ EndFunction
 
 Function UpdateQuestMarkerDisplay()
     bool show = QuestMarkerEnabled && Hauler && !Hauler.IsDisabled() && !IsTraveling()
-    SetObjectiveDisplayed(Consts.EH_ObjectiveHaulerMarker, show)
+    SetObjectiveDisplayed(EH_ObjectiveHaulerMarker, show)
 EndFunction
 
 Function RequestWorkshopDrop()
@@ -258,7 +269,7 @@ Function RequestWorkshopDrop()
     if !BeginTravelToMarker(container)
         return
     endif
-    HaulerState = Consts.EH_StateEnRouteDrop
+    HaulerState = EH_StateEnRouteDrop
     if MsgDropStarted
         MsgDropStarted.Show()
     endif
@@ -275,17 +286,17 @@ EndEvent
 Function OnTravelTimerComplete()
     int phase = HaulerState
     if !Hauler || !TravelDestination
-        HaulerState = Consts.EH_StateWaiting
+        HaulerState = EH_StateWaiting
         return
     endif
     Hauler.MoveTo(TravelDestination)
     Hauler.Enable()
-    if phase == Consts.EH_StateEnRouteDrop
+    if phase == EH_StateEnRouteDrop
         if DropWorkshopContainer
             EH_Util.TransferHaulerCargo(Hauler, DropWorkshopContainer)
         endif
         DropWorkshopContainer = None
     endif
-    HaulerState = Consts.EH_StateWaiting
+    HaulerState = EH_StateWaiting
     UpdateQuestMarkerDisplay()
 EndFunction

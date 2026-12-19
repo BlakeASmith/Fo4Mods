@@ -16,10 +16,9 @@ mod.ModHeader.Description = "Standalone Eyebot pack-mule companion.";
 var master = ModKey.FromFileName("Fallout4.esm");
 FormKey Vanilla(uint id) => new(master, id);
 
-var holotape = mod.MiscItems.AddNew("EH_RecallHolotape");
+var holotape = mod.Holotapes.AddNew("EH_RecallHolotape");
 holotape.Name = "Eyebot Hauler Control";
-holotape.Value = 0;
-holotape.Weight = 0.1f;
+holotape.Data = new HolotapeProgram();
 holotape.VirtualMachineAdapter = new VirtualMachineAdapter
 {
     Scripts = { new ScriptEntry { Name = "EH_Holotape" } }

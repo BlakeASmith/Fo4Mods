@@ -6,4 +6,5 @@ VirtualMachineAdapter:
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler Control
-Weight: 0.1
+Data:
+  MutagenObjectType: HolotapeProgram
