@@ -9,9 +9,9 @@ mods/
   <ModId>/
     mod.json              # build manifest
     Scripts/Source/User/  # .psc sources (Caprica)
-    Plugin/<Mod>.esp/     # Spriggit YAML (source of truth for .esp)
+    Plugin/<Mod>.esp/     # Spriggit YAML (source of truth for .esp), or per-mod build/PluginGenerator/
 build/
-  PluginGenerator/        # optional Mutagen C# to regenerate a binary .esp
+  PluginGenerator/        # optional Mutagen C# for Eyebot Hauler plugin regeneration
 shared/
   papyrus/                # Institute flags + minimal compile stubs for CI
 mods.json                 # mods included in CI matrix
@@ -38,9 +38,20 @@ Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/`, Scripts under `Data/
 
 ## Starter Care Package
 
-Separate mod under `mods/CarePackage/` (own scripts, `mod.json`, FOMOD, and `build/PluginGenerator/` for the `.esp`). On a new game, grants a small inventory care package (default **2 bobby pins**). Configure via `Config/CarePackage.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `CarePackage.zip` and `CarePackage-FOMOD.zip`.
+Separate mod under `mods/CarePackage/` (own scripts, `mod.json`, FOMOD, and `mods/CarePackage/build/PluginGenerator/` for the `.esp`). On a new game, grants a small inventory care package (default **2 bobby pins**). Configure via `Config/CarePackage.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `CarePackage.zip` and `CarePackage-FOMOD.zip`.
+
+## Downloads (GitHub Releases)
+
+Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/releases). Install by merging the zip’s `Data/` folder into your Fallout 4 game directory.
+
+**Cut a release**
+
+- Push an annotated tag: `CarePackage-v0.1.0` or `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
+- Or run the **Release mod zip** workflow (Actions → workflow_dispatch) with mod id + version.
+
+Each release includes every zip built under `mods/<ModId>/dist/` (plain install + FOMOD for Care Package when applicable).
 
 ## Adding another mod
 
 1. Copy `mods/EyebotHauler` structure and `mod.json`.
-2. Add the id to `mods.json` and the `matrix.mod` list in `.github/workflows/build.yml`.
+2. Add the id to `mods.json`, the `matrix.mod` list in `.github/workflows/build.yml`, and the release workflow `choice` options in `.github/workflows/release.yml`.
