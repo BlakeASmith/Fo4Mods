@@ -20,18 +20,22 @@ $spriggitIn = Join-Path $RepoRoot "mods\$ModId\$($modJson.spriggitInput)"
 if ($LASTEXITCODE -ne 0) { throw "Spriggit deserialize failed for $ModId" }
 
 if (-not $ForgeRoot) { throw 'F4FORGE_ROOT must point to a Fallout4-Forge checkout' }
-$toolsRoot = if ($env:F4FORGE_TOOLS) { $env:F4FORGE_TOOLS } else { Join-Path $env:RUNNER_TEMP 'f4forge-tools' }
 $importBase = Join-Path $RepoRoot 'shared\papyrus\import\Base'
 
-$compileJson = python -m f4forge papyrus compile $src --out $scriptsOut --import-dir $importBase --compiler caprica --no-cache --pretty 2>&1 | Out-String
-if ($LASTEXITCODE -ne 0) {
-    Write-Host $compileJson
-    throw "f4forge papyrus compile failed"
-}
-$report = $compileJson | ConvertFrom-Json
-if ($report.errors -gt 0) {
-    Write-Host $compileJson
-    throw "Papyrus compile errors"
+$pscFiles = Get-ChildItem $src -Filter '*.psc' | ForEach-Object { $_.FullName }
+if ($pscFiles.Count -eq 0) { throw "No .psc files in $src" }
+
+foreach ($psc in $pscFiles) {
+    $compileJson = python -m f4forge papyrus compile $psc --out $scriptsOut --import-dir $importBase --compiler caprica --no-cache --pretty 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host $compileJson
+        throw "f4forge papyrus compile failed on $psc"
+    }
+    $report = $compileJson | ConvertFrom-Json
+    if (-not $report.ok) {
+        Write-Host $compileJson
+        throw "Papyrus compile errors on $psc"
+    }
 }
 
 $zipPath = Join-Path $dist $modJson.artifactZip
