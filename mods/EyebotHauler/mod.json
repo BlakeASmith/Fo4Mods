@@ -1,0 +1,16 @@
+{
+  "id": "EyebotHauler",
+  "name": "Eyebot Hauler",
+  "pluginFile": "EyebotHauler.esp",
+  "spriggitInput": "Plugin/EyebotHauler.esp",
+  "artifactZip": "EyebotHauler.zip",
+  "scriptsSource": "Scripts/Source/User",
+  "scriptsOutputNamespace": "User",
+  "compileOrder": [
+    "EH_Constants.psc",
+    "EH_Util.psc",
+    "EH_MainQuest.psc",
+    "EH_HaulerActor.psc",
+    "EH_Holotape.psc"
+  ]
+}

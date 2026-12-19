@@ -1,0 +1,15 @@
+FormKey: 000801:EyebotHauler.esp
+EditorID: EH_HaulerEyebot
+VirtualMachineAdapter:
+  Scripts:
+  - Name: EH_HaulerActor
+Flags:
+- Essential
+- Unique
+Level:
+  MutagenObjectType: NpcLevel
+Race: 0A563A:Fallout4.esm
+Class: 023746:Fallout4.esm
+Name:
+  TargetLanguage: English
+  Value: Pack Hauler

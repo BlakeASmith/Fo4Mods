@@ -1,0 +1,36 @@
+// List of flags for Institute - DO NOT EDIT
+
+Flag Hidden 0
+{
+	Script
+	Property
+	StructVar
+}
+
+Flag Conditional 1
+{
+	Script
+	Variable
+}
+
+Flag Default 2
+{
+	Script
+}
+
+Flag CollapsedOnRef 3
+{
+	Group
+}
+
+Flag CollapsedOnBase 4
+{
+	Group
+}
+
+Flag Collapsed CollapsedOnRef & CollapsedOnBase
+
+Flag Mandatory 5
+{
+	Property
+}

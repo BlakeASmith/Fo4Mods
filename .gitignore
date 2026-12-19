@@ -1,0 +1,9 @@
+.tools/
+**/dist/
+**/dist/**/*.esp
+mods/**/dist/
+bin/
+obj/
+*.user
+*.suo
+.DS_Store

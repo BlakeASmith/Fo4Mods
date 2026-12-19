@@ -1,0 +1,5 @@
+FormKey: 000805:EyebotHauler.esp
+EditorID: EH_MsgRecallStarted
+Description:
+  TargetLanguage: English
+  Value: Recall started.
