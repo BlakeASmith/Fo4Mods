@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [string]$ModId,
-    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
+    [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path,
+    [string]$ForgeRoot = $env:F4FORGE_ROOT
 )
 
 $ErrorActionPreference = 'Stop'
@@ -18,19 +19,19 @@ $spriggitIn = Join-Path $RepoRoot "mods\$ModId\$($modJson.spriggitInput)"
 & $spriggit deserialize --InputPath $spriggitIn --OutputPath $pluginOut
 if ($LASTEXITCODE -ne 0) { throw "Spriggit deserialize failed for $ModId" }
 
-$caprica = Join-Path $RepoRoot '.tools\Caprica\Caprica.exe'
-$flags = Join-Path $RepoRoot 'shared\papyrus\Institute_Papyrus_Flags.flg'
+if (-not $ForgeRoot) { throw 'F4FORGE_ROOT must point to a Fallout4-Forge checkout' }
+$toolsRoot = if ($env:F4FORGE_TOOLS) { $env:F4FORGE_TOOLS } else { Join-Path $env:RUNNER_TEMP 'f4forge-tools' }
 $importBase = Join-Path $RepoRoot 'shared\papyrus\import\Base'
 
-Push-Location $src
-try {
-    Get-ChildItem -Filter '*.psc' | ForEach-Object {
-        & $caprica --game fallout4 --flags $flags --import $importBase --output $scriptsOut --ignorecwd -r -q $_.Name
-        if ($LASTEXITCODE -ne 0) { throw "Caprica failed on $($_.Name)" }
-    }
+$compileJson = python -m f4forge papyrus compile caprica $src --out $scriptsOut --import-dir $importBase --compiler caprica --no-cache --pretty 2>&1 | Out-String
+if ($LASTEXITCODE -ne 0) {
+    Write-Host $compileJson
+    throw "f4forge papyrus compile failed"
 }
-finally {
-    Pop-Location
+$report = $compileJson | ConvertFrom-Json
+if ($report.errors -and $report.errors.Count -gt 0) {
+    Write-Host $compileJson
+    throw "Papyrus compile errors"
 }
 
 $zipPath = Join-Path $dist $modJson.artifactZip
@@ -39,6 +40,6 @@ $stage = Join-Path $dist 'package'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Data\Scripts\User') | Out-Null
 Copy-Item $pluginOut (Join-Path $stage "Data\$($modJson.pluginFile)")
-Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\User\') -ErrorAction SilentlyContinue
+Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\User\')
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
 Write-Host "Built $zipPath"
