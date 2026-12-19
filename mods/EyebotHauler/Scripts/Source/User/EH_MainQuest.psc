@@ -55,6 +55,57 @@ Function ShowTravelBusy()
     endif
 EndFunction
 
+bool Function IsDebugMenuEnabled()
+    GlobalVariable flag = Game.GetFormFromFile(Consts.EH_FormEnableDebugSpawn, "EyebotHauler.esp") as GlobalVariable
+    if !flag
+        return true
+    endif
+    return flag.GetValue() > 0.0
+EndFunction
+
+bool Function IsHaulerUnlocked()
+    GlobalVariable flag = Game.GetFormFromFile(Consts.EH_FormHaulerUnlocked, "EyebotHauler.esp") as GlobalVariable
+    if !flag
+        return true
+    endif
+    return flag.GetValue() >= 1.0
+EndFunction
+
+Function SetHaulerUnlocked(bool abUnlocked = true)
+    GlobalVariable flag = Game.GetFormFromFile(Consts.EH_FormHaulerUnlocked, "EyebotHauler.esp") as GlobalVariable
+    if flag
+        if abUnlocked
+            flag.SetValue(1.0)
+        else
+            flag.SetValue(0.0)
+        endif
+    endif
+EndFunction
+
+Function DebugSpawnHaulerAtPlayer()
+    if !EnsureHaulerExists()
+        if MsgNoHauler
+            MsgNoHauler.Show()
+        endif
+        return
+    endif
+    Actor player = Game.GetPlayer()
+    Hauler.MoveTo(player)
+    Hauler.Enable()
+    HaulerState = Consts.EH_StateWaiting
+    TravelDestination = None
+    SetHaulerUnlocked(true)
+    Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
+    if holotape && player.GetItemCount(holotape, false) == 0
+        player.AddItem(holotape, 1, true)
+    endif
+    Message spawned = Game.GetFormFromFile(Consts.EH_FormMsgDebugSpawned, "EyebotHauler.esp") as Message
+    if spawned
+        spawned.Show()
+    endif
+    UpdateQuestMarkerDisplay()
+EndFunction
+
 bool Function EnsureHaulerExists()
     if Hauler
         return true
@@ -122,6 +173,12 @@ bool Function BeginTravelToMarker(ObjectReference akMarker)
     endif
     if !CanIssueCommand()
         ShowTravelBusy()
+        return false
+    endif
+    if !IsHaulerUnlocked()
+        if MsgNoHauler
+            MsgNoHauler.Show()
+        endif
         return false
     endif
     if !EnsureHaulerExists()

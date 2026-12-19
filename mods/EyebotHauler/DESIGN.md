@@ -27,6 +27,13 @@ To expose every marked point in the menu, add more `Message` menus or a small MC
 - Holotape: **Toggle hauler quest marker** → `SetObjectiveDisplayed(10, …)` on quest **EH_MainQuest**.
 - Wire objective **10** in the Creation Kit to target the hauler (alias or `Hauler` ref property). Hidden while traveling or when the hauler is disabled.
 
+## Testing (skip intro)
+
+- Holotape (debug menu when **`EH_EnableDebugSpawn`** `000811` is missing or &gt; 0): **Spawn hauler here (skip intro)**.
+- Sets **`EH_HaulerUnlocked`** (`000812`) and places the eyebot on the player (enabled, waiting).
+- Add both globals in CK; until then scripts default to debug menu on and unlocked.
+- Console: `set EH_EnableDebugSpawn to 0` to hide debug; intro quest sets **`EH_HaulerUnlocked`** to 0 until repair.
+
 ## Plugin follow-ups (CK / Spriggit)
 
 - Quest objective 10 + alias for hauler compass marker.
