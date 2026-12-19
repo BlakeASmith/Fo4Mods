@@ -37,6 +37,7 @@ eyebot.VirtualMachineAdapter = new VirtualMachineAdapter
 
 var quest = mod.Quests.AddNew("EH_MainQuest");
 quest.Name = "Eyebot Hauler";
+quest.Data = new QuestData { Flags = Quest.Flag.StartGameEnabled };
 quest.VirtualMachineAdapter = new QuestAdapter
 {
     Scripts = { new ScriptEntry { Name = "EH_MainQuest" } }

@@ -4,19 +4,31 @@ EH_MainQuest Property MainQuest Auto
 EH_Constants Property Consts Auto
 
 Event OnRead()
-    if !MainQuest
+    EH_MainQuest mq = GetMainQuest()
+    if !mq
         return
     endif
-    if !MainQuest.IsRunning()
-        MainQuest.Start()
-    endif
-    ShowRootMenu()
+    ShowRootMenu(mq)
 EndEvent
 
-Function ShowRootMenu()
+EH_MainQuest Function GetMainQuest()
+    if MainQuest
+        return MainQuest
+    endif
+    Quest q = Game.GetFormFromFile(0x00000802, "EyebotHauler.esp") as Quest
+    if !q
+        return None
+    endif
+    if !q.IsRunning()
+        q.Start()
+    endif
+    return q as EH_MainQuest
+EndFunction
+
+Function ShowRootMenu(EH_MainQuest mq)
     Message root = None
-    if MainQuest.IsDebugMenuEnabled()
-        root = Game.GetFormFromFile(Consts.EH_FormMsgRootDebug, "EyebotHauler.esp") as Message
+    if mq.IsDebugMenuEnabled()
+        root = Game.GetFormFromFile(0x0000080F, "EyebotHauler.esp") as Message
     endif
     if !root
         root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
@@ -24,11 +36,11 @@ Function ShowRootMenu()
     if !root
         return
     endif
-    bool debugMenu = MainQuest.IsDebugMenuEnabled()
+    bool debugMenu = mq.IsDebugMenuEnabled()
     int choice = root.Show()
     if debugMenu
         if choice == 4
-            MainQuest.DebugSpawnHaulerAtPlayer()
+            mq.DebugSpawnHaulerAtPlayer()
             return
         elseif choice == 5
             return
@@ -37,19 +49,26 @@ Function ShowRootMenu()
         return
     endif
     if choice == 0
-        ShowSendMenu()
+        ShowSendMenu(mq)
     elseif choice == 1
-        MainQuest.AddWaitLocationAtPlayer()
+        mq.AddWaitLocationAtPlayer()
     elseif choice == 2
-        MainQuest.ToggleQuestMarker()
+        mq.ToggleQuestMarker()
     elseif choice == 3
-        MainQuest.RequestWorkshopDrop()
+        mq.RequestWorkshopDrop()
     endif
 EndFunction
 
-Function ShowSendMenu()
-    if MainQuest.IsTraveling()
-        MainQuest.ShowTravelBusy()
+Function ShowSendMenu(EH_MainQuest mq)
+    if mq.IsTraveling()
+        mq.ShowTravelBusy()
+        return
+    endif
+    EH_Constants constants = Consts
+    if !constants
+        constants = mq.Consts
+    endif
+    if !constants
         return
     endif
     Message send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
@@ -58,13 +77,13 @@ Function ShowSendMenu()
     endif
     int choice = send.Show()
     if choice == 0
-        MainQuest.SendToBuiltIn(Consts.EH_SendDiamondCity)
+        mq.SendToBuiltIn(constants.EH_SendDiamondCity)
     elseif choice == 1
-        MainQuest.SendToBuiltIn(Consts.EH_SendGoodneighbor)
+        mq.SendToBuiltIn(constants.EH_SendGoodneighbor)
     elseif choice == 2
-        int last = MainQuest.CustomWaitMarkers.Length - 1
+        int last = mq.CustomWaitMarkers.Length - 1
         if last >= 0
-            MainQuest.SendToCustom(last)
+            mq.SendToCustom(last)
         endif
     endif
 EndFunction
