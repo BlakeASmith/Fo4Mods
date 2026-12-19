@@ -1,0 +1,86 @@
+name: Release mod zip
+
+on:
+  push:
+    tags:
+      - '*-v*'
+  workflow_dispatch:
+    inputs:
+      mod:
+        description: Mod id (folder under mods/)
+        required: true
+        type: choice
+        options:
+          - EyebotHauler
+      version:
+        description: Semver (e.g. 0.1.0)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      mod: ${{ steps.meta.outputs.mod }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: meta
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            MOD="${{ inputs.mod }}"
+            VER="${{ inputs.version }}"
+          else
+            REF="${GITHUB_REF_NAME}"
+            if [[ ! "$REF" =~ ^(.+)-v(.+)$ ]]; then
+              echo "Tag must be <ModId>-v<version>, got: $REF"
+              exit 1
+            fi
+            MOD="${BASH_REMATCH[1]}"
+            VER="${BASH_REMATCH[2]}"
+          fi
+          if [[ ! -f "mods/$MOD/mod.json" ]]; then
+            echo "Unknown mod id: $MOD"
+            exit 1
+          fi
+          echo "mod=$MOD" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=${MOD}-v${VER}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: resolve
+    uses: ./.github/workflows/build-mod-reusable.yml
+    with:
+      mod: ${{ needs.resolve.outputs.mod }}
+
+  release:
+    needs: [resolve, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.resolve.outputs.mod }}-build
+          path: dist
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.resolve.outputs.tag }}
+          name: ${{ needs.resolve.outputs.mod }} ${{ needs.resolve.outputs.version }}
+          body: |
+            Install: unzip into your Fallout 4 game folder so `Data/` merges with your install.
+
+            Mod **${{ needs.resolve.outputs.mod }}** — built from commit `${{ github.sha }}`.
+          files: dist/${{ needs.resolve.outputs.mod }}.zip
+          draft: false
+          prerelease: ${{ contains(needs.resolve.outputs.version, '-') || startsWith(needs.resolve.outputs.version, '0.') }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

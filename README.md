@@ -36,7 +36,18 @@ Local build (after fetching tools into `.tools/` as in CI):
 
 Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/`, Scripts under `Data/Scripts/User/`).
 
+## Downloads (GitHub Releases)
+
+Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/releases). Install by merging the zip’s `Data/` folder into your Fallout 4 game directory.
+
+**Cut a release**
+
+- Push an annotated tag: `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
+- Or run the **Release mod zip** workflow (Actions → workflow_dispatch) with mod id + version.
+
+Each release asset is the same layout as local `mods/<ModId>/dist/<ModId>.zip`.
+
 ## Adding another mod
 
 1. Copy `mods/EyebotHauler` structure and `mod.json`.
-2. Add the id to `mods.json` and the `matrix.mod` list in `.github/workflows/build.yml`.
+2. Add the id to `mods.json`, the `matrix.mod` list in `.github/workflows/build.yml`, and the release workflow `choice` options in `.github/workflows/release.yml`.
