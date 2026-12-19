@@ -23,6 +23,11 @@ jobs:
         with:
           python-version: '3.13'
 
+      - uses: actions/setup-dotnet@v4
+        if: inputs.mod == 'StarterLockpicks'
+        with:
+          dotnet-version: '10.0.x'
+
       - name: Cache Spriggit CLI
         id: cache-spriggit
         uses: actions/cache@v4
@@ -84,4 +89,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.mod }}-build
-          path: mods/${{ inputs.mod }}/dist/${{ inputs.mod }}.zip
+          path: mods/${{ inputs.mod }}/dist/*.zip

@@ -9,9 +9,9 @@ mods/
   <ModId>/
     mod.json              # build manifest
     Scripts/Source/User/  # .psc sources (Caprica)
-    Plugin/<Mod>.esp/     # Spriggit YAML (source of truth for .esp)
+    Plugin/<Mod>.esp/     # Spriggit YAML (source of truth for .esp), or per-mod build/PluginGenerator/
 build/
-  PluginGenerator/        # optional Mutagen C# to regenerate a binary .esp
+  PluginGenerator/        # optional Mutagen C# for Eyebot Hauler plugin regeneration
 shared/
   papyrus/                # Institute flags + minimal compile stubs for CI
 mods.json                 # mods included in CI matrix
@@ -36,16 +36,20 @@ Local build (after fetching tools into `.tools/` as in CI):
 
 Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/`, Scripts under `Data/Scripts/User/`).
 
+## Starter Lockpicks
+
+Separate mod under `mods/StarterLockpicks/` (own scripts, `mod.json`, FOMOD, and `mods/StarterLockpicks/build/PluginGenerator/` for the `.esp`). On a new game, adds **bobby pins** (default **2**). Configure via `Config/StarterLockpicks.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `StarterLockpicks.zip` and `StarterLockpicks-FOMOD.zip`.
+
 ## Downloads (GitHub Releases)
 
 Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/releases). Install by merging the zip’s `Data/` folder into your Fallout 4 game directory.
 
 **Cut a release**
 
-- Push an annotated tag: `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
+- Push an annotated tag: `StarterLockpicks-v0.1.0` or `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
 - Or run the **Release mod zip** workflow (Actions → workflow_dispatch) with mod id + version.
 
-Each release asset is the same layout as local `mods/<ModId>/dist/<ModId>.zip`.
+Each release includes every zip built under `mods/<ModId>/dist/` (plain install + FOMOD for Starter Lockpicks when applicable).
 
 ## Adding another mod
 

@@ -1,0 +1,44 @@
+Scriptname SL_Util extends ScriptObject Hidden
+
+int Function GetItemCount(string asItemKey) global
+    if asItemKey == "" || asItemKey == "None"
+        return 0
+    endif
+    if asItemKey == "Lockpick" || asItemKey == "BobbyPin" || asItemKey == "Bobbypin"
+        return GetLockpickCount()
+    endif
+    return 0
+EndFunction
+
+Form Function GetItemForm(string asItemKey) global
+    if asItemKey == "Lockpick" || asItemKey == "BobbyPin" || asItemKey == "Bobbypin"
+        return Game.GetFormFromFile(0x0000000A, "Fallout4.esm")
+    endif
+    return None
+EndFunction
+
+Function DeliverConfiguredItems(Actor akPlayer) global
+    if !akPlayer
+        return
+    endif
+    GiveConfiguredItem(akPlayer, "Lockpick")
+EndFunction
+
+Function GiveConfiguredItem(Actor akPlayer, string asItemKey) global
+    int count = GetItemCount(asItemKey)
+    if count <= 0
+        return
+    endif
+    Form item = GetItemForm(asItemKey)
+    if item
+        akPlayer.AddItem(item, count, true)
+    endif
+EndFunction
+
+int Function GetLockpickCount() global
+    GlobalVariable g = Game.GetFormFromFile(0x00000800, "StarterLockpicks.esp") as GlobalVariable
+    if g
+        return g.GetValue() as int
+    endif
+    return 2
+EndFunction

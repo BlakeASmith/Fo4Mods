@@ -11,6 +11,7 @@ on:
         required: true
         type: choice
         options:
+          - StarterLockpicks
           - EyebotHauler
       version:
         description: Semver (e.g. 0.1.0)
@@ -79,7 +80,9 @@ jobs:
             Install: unzip into your Fallout 4 game folder so `Data/` merges with your install.
 
             Mod **${{ needs.resolve.outputs.mod }}** — built from commit `${{ github.sha }}`.
-          files: dist/${{ needs.resolve.outputs.mod }}.zip
+            When both are listed, use the plain zip for manual install or the FOMOD zip with Mod Organizer / Vortex.
+          files: |
+            dist/*.zip
           draft: false
           prerelease: ${{ contains(needs.resolve.outputs.version, '-') || startsWith(needs.resolve.outputs.version, '0.') }}
         env:
