@@ -43,7 +43,7 @@ static void WriteCarePackage(string outputPath, int lockpickCount)
 
     var quest = mod.Quests.AddNew("CP_MainQuest");
     quest.Name = "Starter Care Package";
-    quest.Flags |= Quest.Flag.StartGameEnabled;
+    quest.StartGameEnabled = true;
     quest.VirtualMachineAdapter = new QuestAdapter
     {
         Scripts = { new ScriptEntry { Name = "CP_MainQuest" } }
