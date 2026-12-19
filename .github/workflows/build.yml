@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: windows-2019
+    runs-on: windows-latest
     strategy:
       matrix:
         mod: [EyebotHauler]
@@ -63,11 +63,16 @@ jobs:
           python -m f4forge config --set "tools_root=$env:F4FORGE_TOOLS"
           python -m f4forge tools sync --only caprica --approve
           if ($LASTEXITCODE -ne 0) { exit 1 }
+          $caprica = Get-ChildItem $env:F4FORGE_TOOLS -Recurse -Filter 'Caprica.exe' | Select-Object -First 1
+          if (-not $caprica) { throw 'Caprica.exe missing after tools sync' }
+          $expected = '389fef19a803c36342fa7f733c96b6e27ef10fcd0b171af10427e29cbe153ec6'
+          $actual = (Get-FileHash $caprica.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "Caprica SHA256 mismatch ($actual)" }
+          "CAPRICA_EXE=$($caprica.FullName)" >> $env:GITHUB_ENV
 
       - name: Build ${{ matrix.mod }}
         shell: pwsh
         env:
-          F4FORGE_ROOT: ${{ runner.temp }}/Fallout4-Forge
           F4FORGE_TOOLS: ${{ runner.temp }}/f4forge-tools
         run: .github/scripts/Build-Mod.ps1 -ModId ${{ matrix.mod }}
 

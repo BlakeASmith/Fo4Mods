@@ -35,31 +35,28 @@ function Invoke-CapricaFile {
     )
     $name = [IO.Path]::GetFileName($PscPath)
     $attempt = 0
-    while ($true) {
+    while ($attempt -lt $MaxAttempts) {
         $attempt++
-        try {
-            New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
-            $imp = "$StageSourceDir;$ImportDir"
-            & $CapricaExe -g fallout4 --async-read 0 --async-write 0 -f $FlagsFile -i $imp -o $OutDir --ignorecwd $PscPath 2>&1 | Tee-Object -Variable capricaLog | Out-Host
-            $text = ($capricaLog | Out-String)
-            $retry = ($text -match 'resource deadlock would occur|ios_base::failbit') -and $attempt -lt $MaxAttempts
-            if ($retry) {
+        New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+        $imp = "$StageSourceDir;$ImportDir"
+        & $CapricaExe -g fallout4 --async-read 0 --async-write 0 -f $FlagsFile -i $imp -o $OutDir --ignorecwd $PscPath 2>&1 | Tee-Object -Variable capricaLog | Out-Host
+        $text = ($capricaLog | Out-String)
+        if ($text -match 'resource deadlock would occur|ios_base::failbit') {
+            if ($attempt -lt $MaxAttempts) {
                 Write-Host "Caprica $name attempt $attempt transient failure; retrying..."
                 continue
             }
-            if ($LASTEXITCODE -ne 0) {
-                throw "Caprica failed on $name (exit $LASTEXITCODE)"
-            }
-            $pex = Join-Path $OutDir ([IO.Path]::ChangeExtension($name, '.pex'))
-            if (-not (Test-Path $pex)) {
-                throw "Caprica did not emit $pex"
-            }
-            return
         }
-        catch {
-            if ($attempt -ge $MaxAttempts) { throw }
+        if ($LASTEXITCODE -ne 0) {
+            throw "Caprica failed on $name (exit $LASTEXITCODE)"
         }
+        $pex = Join-Path $OutDir ([IO.Path]::ChangeExtension($name, '.pex'))
+        if (-not (Test-Path $pex)) {
+            throw "Caprica did not emit $pex"
+        }
+        return
     }
+    throw "Caprica failed on $name after $MaxAttempts attempts"
 }
 
 function Invoke-CapricaCompile {
