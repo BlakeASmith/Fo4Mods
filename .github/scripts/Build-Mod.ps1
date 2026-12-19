@@ -115,12 +115,12 @@ function Set-LockpickGlobalYaml {
         [string]$SpriggitFolder,
         [int]$Count
     )
-    $globalYaml = Get-ChildItem $SpriggitFolder -Recurse -Filter 'CP_LockpickCount*.yaml' -ErrorAction SilentlyContinue |
+    $globalYaml = Get-ChildItem $SpriggitFolder -Recurse -Filter '*LockpickCount*.yaml' -ErrorAction SilentlyContinue |
         Select-Object -First 1
-    if (-not $globalYaml) { throw "CP_LockpickCount global yaml not found under $SpriggitFolder" }
+    if (-not $globalYaml) { throw "Lockpick global yaml not found under $SpriggitFolder" }
     $text = Get-Content $globalYaml.FullName -Raw
-    if ($text -notmatch '(?m)^\s*Value:\s*\d+') { throw "Value field missing in $($globalYaml.FullName)" }
-    $updated = [regex]::Replace($text, '(?m)^(\s*Value:\s*)\d+', "`${1}$Count", 1)
+    if ($text -notmatch '(?m)^\s*Data:\s*[\d.]+') { throw "Data field missing in $($globalYaml.FullName)" }
+    $updated = [regex]::Replace($text, '(?m)^(\s*Data:\s*)[\d.]+', "`${1}$Count", 1)
     [IO.File]::WriteAllText($globalYaml.FullName, $updated)
 }
 
