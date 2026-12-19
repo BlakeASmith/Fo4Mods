@@ -231,7 +231,9 @@ if ($modJson.fomodArtifactZip) {
         if ($iniDataDir) {
             New-Item -ItemType Directory -Force -Path (Join-Path $presetRoot $iniDataDir) | Out-Null
         }
-        $presetEsp = Join-Path $dist "$ModId-preset-$n.esp"
+        $presetEspDir = Join-Path $dist "preset-$n"
+        New-Item -ItemType Directory -Force -Path $presetEspDir | Out-Null
+        $presetEsp = Join-Path $presetEspDir $modJson.pluginFile
         Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $n }
         Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
         if ($iniDataRel) {
