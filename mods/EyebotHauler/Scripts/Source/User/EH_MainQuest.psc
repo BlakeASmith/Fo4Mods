@@ -48,15 +48,15 @@ Function EnsureHauler()
 EndFunction
 
 Function RequestWorkshopDrop()
-    WorkshopParentScript parent = WorkshopParentScript.GetWorkshopParentScript()
-    if !parent
+    WorkshopParentScript workshopParent = WorkshopParentScript.GetWorkshopParentScript()
+    if !workshopParent
         return
     endif
     Location here = Game.GetPlayer().GetCurrentLocation()
     if !here
         return
     endif
-    WorkshopScript workshop = parent.GetWorkshopAtLocation(here)
+    WorkshopScript workshop = workshopParent.GetWorkshopAtLocation(here)
     if workshop
         SetDropWorkshop(workshop.GetContainer())
     endif
@@ -105,9 +105,9 @@ Event OnTimerGameTime(int aiTimerID)
 EndEvent
 
 Function OnTravelTimerComplete()
-    int state = HaulerState
+    int haulerPhase = HaulerState
     Actor hauler = HaulerAlias.GetActorRef()
-    if state == Consts.EH_StateEnRouteDrop
+    if haulerPhase == Consts.EH_StateEnRouteDrop
         if hauler && DropWorkshopContainer
             EH_Util.TransferHaulerCargo(hauler, DropWorkshopContainer)
         endif
@@ -117,7 +117,7 @@ Function OnTravelTimerComplete()
         endif
         return
     endif
-    if state == Consts.EH_StateEnRouteRecall
+    if haulerPhase == Consts.EH_StateEnRouteRecall
         SetHaulerState(Consts.EH_StateWaitingRecall)
         return
     endif

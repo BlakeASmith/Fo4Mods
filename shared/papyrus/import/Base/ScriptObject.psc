@@ -1,1 +1,1 @@
-Scriptname ScriptObject extends Form Hidden
+Scriptname ScriptObject Hidden

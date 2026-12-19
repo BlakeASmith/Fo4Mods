@@ -1,4 +1,4 @@
-Scriptname EH_Util hidden
+Scriptname EH_Util extends ScriptObject Hidden
 
 bool Function ShouldKeepInHauler(Form akItem, Actor akActor) global
     if !akItem
