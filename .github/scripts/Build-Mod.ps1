@@ -112,18 +112,16 @@ function Get-IniKeyValue {
 
 function Invoke-PluginGenerator {
     param(
-        [string]$RepoRoot,
-        [string]$ModId,
+        [string]$GeneratorProject,
         [string]$OutputPath,
-        [int]$LockpickCount = 2
+        [hashtable]$ExtraArgs = @{}
     )
-    $proj = Join-Path $RepoRoot 'build\PluginGenerator\PluginGenerator\PluginGenerator.csproj'
-    $genArgs = @('run', '--project', $proj, '--', '--mod', $ModId, '--output', $OutputPath)
-    if ($ModId -eq 'CarePackage') {
-        $genArgs += @('--lockpick', "$LockpickCount")
+    $genArgs = @('run', '--project', $GeneratorProject, '--', '--output', $OutputPath)
+    foreach ($key in $ExtraArgs.Keys) {
+        $genArgs += @("--$key", "$($ExtraArgs[$key])")
     }
     & dotnet @genArgs
-    if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed for $ModId" }
+    if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed ($GeneratorProject)" }
 }
 
 function New-CarePackageIni {
@@ -167,12 +165,19 @@ if ($modJson.configIni) {
     $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'Lockpick' -Default '2'
     if ($parsed -match '^\d+$') { $lockpickForMain = [int]$parsed }
 }
-if ($modJson.pluginGenerator) {
-    Invoke-PluginGenerator -RepoRoot $RepoRoot -ModId $ModId -OutputPath $pluginOut -LockpickCount $lockpickForMain
+$generatorProject = $modJson.pluginGeneratorProject
+if ($generatorProject) {
+    $generatorProject = Join-Path $RepoRoot "mods\$ModId\$generatorProject"
+    $extra = @{}
+    if ($modJson.configIni) { $extra['lockpick'] = $lockpickForMain }
+    Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $pluginOut -ExtraArgs $extra
 }
-else {
+elseif ($modJson.spriggitInput) {
     $spriggitIn = Join-Path $RepoRoot "mods\$ModId\$($modJson.spriggitInput)"
     Invoke-SpriggitDeserialize -SpriggitExe $spriggit -InputPath $spriggitIn -OutputPath $pluginOut
+}
+else {
+    throw "mod.json for $ModId needs spriggitInput or pluginGeneratorProject"
 }
 
 if (-not (Get-ChildItem $src -Filter '*.psc')) { throw "No .psc files in $src" }
@@ -193,9 +198,9 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Data\Scripts\User') | Out-Null
 Copy-Item $pluginOut (Join-Path $stage "Data\$($modJson.pluginFile)")
 Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\User\')
-if ($modJson.configIni) {
+if ($modJson.configIni -and $modJson.configIniDataPath) {
     $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
-    $iniOut = Join-Path $stage 'Data\CarePackage\CarePackage.ini'
+    $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
     New-CarePackageIni -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
@@ -208,20 +213,30 @@ if ($modJson.fomodArtifactZip) {
     $fomodStage = Join-Path $dist 'fomod-stage'
     if (Test-Path $fomodStage) { Remove-Item $fomodStage -Recurse -Force }
     Copy-Item $fomodSrc (Join-Path $fomodStage 'fomod') -Recurse -Force
+    $iniDataRel = $modJson.configIniDataPath
+    $iniDataDir = if ($iniDataRel) { Split-Path $iniDataRel -Parent } else { '' }
     $baseData = Join-Path $fomodStage 'base\Data'
-    New-Item -ItemType Directory -Force -Path (Join-Path $baseData 'Scripts\User'), (Join-Path $baseData 'CarePackage') | Out-Null
+    $baseDirs = @(Join-Path $baseData 'Scripts\User')
+    if ($iniDataDir) { $baseDirs += Join-Path $baseData $iniDataDir }
+    New-Item -ItemType Directory -Force -Path $baseDirs | Out-Null
     Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
     Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\User\')
-    New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $baseData 'CarePackage\CarePackage.ini') -LockpickCount $lockpickForMain
+    if ($iniDataRel) {
+        New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain
+    }
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
     foreach ($n in $presets) {
         $presetRoot = Join-Path $fomodStage "presets\$n\Data"
-        New-Item -ItemType Directory -Force -Path (Join-Path $presetRoot 'CarePackage') | Out-Null
-        $presetEsp = Join-Path $dist "CarePackage-preset-$n.esp"
-        Invoke-PluginGenerator -RepoRoot $RepoRoot -ModId $ModId -OutputPath $presetEsp -LockpickCount $n
+        if ($iniDataDir) {
+            New-Item -ItemType Directory -Force -Path (Join-Path $presetRoot $iniDataDir) | Out-Null
+        }
+        $presetEsp = Join-Path $dist "$ModId-preset-$n.esp"
+        Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $n }
         Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
-        New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot 'CarePackage\CarePackage.ini') -LockpickCount $n
+        if ($iniDataRel) {
+            New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $n
+        }
     }
     $fomodZip = Join-Path $dist $modJson.fomodArtifactZip
     if (Test-Path $fomodZip) { Remove-Item $fomodZip -Force }

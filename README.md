@@ -38,7 +38,7 @@ Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/`, Scripts under `Data/
 
 ## Starter Care Package
 
-On a new game, grants a small inventory care package (default **2 bobby pins**). Configure via `mods/CarePackage/Config/CarePackage.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `CarePackage.zip` and a **FOMOD** installer (`CarePackage-FOMOD.zip`) with bobby-pin count options.
+Separate mod under `mods/CarePackage/` (own scripts, `mod.json`, FOMOD, and `build/PluginGenerator/` for the `.esp`). On a new game, grants a small inventory care package (default **2 bobby pins**). Configure via `Config/CarePackage.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `CarePackage.zip` and `CarePackage-FOMOD.zip`.
 
 ## Adding another mod
 
