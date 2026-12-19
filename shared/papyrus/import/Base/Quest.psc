@@ -4,6 +4,9 @@ Function SetStage(int aiStage) native
 Function StartTimerGameTime(float afDuration, int aiTimerID=0) native
 Function CancelTimerGameTime(int aiTimerID=0) native
 Function RegisterForRemoteEvent(ObjectReference akSender, string asEventName) native
+Function Start() native
+bool Function IsRunning() native
+Function SetObjectiveDisplayed(int aiObjective, bool abDisplayed) native
 Event OnInit()
 EndEvent
 Event OnTimerGameTime(int aiTimerID)

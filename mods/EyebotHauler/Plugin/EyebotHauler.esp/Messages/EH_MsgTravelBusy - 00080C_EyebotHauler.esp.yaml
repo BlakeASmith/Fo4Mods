@@ -1,0 +1,5 @@
+FormKey: 00080C:EyebotHauler.esp
+EditorID: EH_MsgTravelBusy
+Description:
+  TargetLanguage: English
+  Value: The hauler is already traveling. Wait until it arrives.

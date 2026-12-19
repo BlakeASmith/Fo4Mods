@@ -2,18 +2,23 @@ Scriptname EH_MainQuest extends Quest
 
 EH_Constants Property Consts Auto
 
-ReferenceAlias Property HaulerAlias Auto
-Message Property MsgDropStarted Auto
-Message Property MsgRecallStarted Auto
-Message Property MsgNoHauler Auto
-
-int Property HaulerState = 0 Auto hidden
+Actor Property Hauler Auto hidden
+ObjectReference Property TravelDestination Auto hidden
 ObjectReference Property DropWorkshopContainer Auto hidden
+bool Property QuestMarkerEnabled = false Auto hidden
+int Property HaulerState = 0 Auto hidden
+
+ObjectReference[] Property CustomWaitMarkers Auto
+string[] Property CustomWaitLabels Auto
+
+Activator Property WaitMarkerBase Auto
+Message Property MsgTravelBusy Auto
+Message Property MsgAddedLocation Auto
+Message Property MsgNoHauler Auto
+Message Property MsgDropStarted Auto
 
 Event OnInit()
     RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
-    SetStage(Consts.EH_StageInit)
-    SetStage(Consts.EH_StageRunning)
     Startup()
 EndEvent
 
@@ -22,32 +27,151 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 EndEvent
 
 Function Startup()
+    if !IsRunning()
+        Start()
+    endif
     Actor player = Game.GetPlayer()
     Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
     endif
-    EnsureHauler()
 EndFunction
 
-Function EnsureHauler()
-    Actor hauler = HaulerAlias.GetActorRef()
-    if hauler
-        return
+bool Function IsTraveling()
+    return HaulerState == Consts.EH_StateTraveling || HaulerState == Consts.EH_StateEnRouteDrop
+EndFunction
+
+bool Function CanIssueCommand()
+    return !IsTraveling()
+EndFunction
+
+Function ShowTravelBusy()
+    Message busy = MsgTravelBusy
+    if !busy
+        busy = Game.GetFormFromFile(0x0000080C, "EyebotHauler.esp") as Message
+    endif
+    if busy
+        busy.Show()
+    endif
+EndFunction
+
+bool Function EnsureHaulerExists()
+    if Hauler
+        return true
     endif
     Actor player = Game.GetPlayer()
     Form npc = Game.GetFormFromFile(0x00000801, "EyebotHauler.esp")
     if !npc
+        return false
+    endif
+    Hauler = player.PlaceAtMe(npc, 1, false, true, false) as Actor
+    return Hauler as bool
+EndFunction
+
+ObjectReference Function GetBuiltInWaitMarker(int aiSendIndex)
+    if aiSendIndex == Consts.EH_SendDiamondCity
+        return Game.GetFormFromFile(0x00148B66, "Fallout4.esm") as ObjectReference
+    endif
+    if aiSendIndex == Consts.EH_SendGoodneighbor
+        return Game.GetFormFromFile(0x000625DA, "Fallout4.esm") as ObjectReference
+    endif
+    return None
+EndFunction
+
+ObjectReference Function GetCustomWaitMarker(int aiCustomIndex)
+    if aiCustomIndex < 0 || aiCustomIndex >= CustomWaitMarkers.Length
+        return None
+    endif
+    return CustomWaitMarkers[aiCustomIndex]
+EndFunction
+
+Function AddWaitLocationAtPlayer()
+    if !CanIssueCommand()
+        ShowTravelBusy()
         return
     endif
-    hauler = player.PlaceAtMe(npc, 1, false, true, false) as Actor
-    if hauler
-        HaulerAlias.ForceRefTo(hauler)
-        SetHaulerState(Consts.EH_StateFollow)
+    if CustomWaitMarkers.Length >= Consts.EH_MaxCustomWaits
+        return
+    endif
+    if !WaitMarkerBase
+        WaitMarkerBase = Game.GetFormFromFile(0x00000810, "EyebotHauler.esp") as Activator
+    endif
+    if !WaitMarkerBase
+        return
+    endif
+    Actor player = Game.GetPlayer()
+    ObjectReference marker = player.PlaceAtMe(WaitMarkerBase, 1, false, true, false)
+    if !marker
+        return
+    endif
+    int n = CustomWaitMarkers.Length + 1
+    CustomWaitLabels.Add("Marked " + n)
+    CustomWaitMarkers.Add(marker)
+    Message added = MsgAddedLocation
+    if !added
+        added = Game.GetFormFromFile(0x0000080D, "EyebotHauler.esp") as Message
+    endif
+    if added
+        added.Show()
     endif
 EndFunction
 
+bool Function BeginTravelToMarker(ObjectReference akMarker)
+    if !akMarker
+        return false
+    endif
+    if !CanIssueCommand()
+        ShowTravelBusy()
+        return false
+    endif
+    if !EnsureHaulerExists()
+        if MsgNoHauler
+            MsgNoHauler.Show()
+        endif
+        return false
+    endif
+    TravelDestination = akMarker
+    HaulerState = Consts.EH_StateTraveling
+    StartTravelVisual()
+    StartTimerGameTime(Consts.EH_TravelGameTimeHours, 1)
+    UpdateQuestMarkerDisplay()
+    return true
+EndFunction
+
+Function StartTravelVisual()
+    Actor player = Game.GetPlayer()
+    if !Hauler
+        return
+    endif
+    Hauler.MoveTo(player, 120.0, 0.0, 0.0)
+    Hauler.Disable()
+EndFunction
+
+Function SendToBuiltIn(int aiSendIndex)
+    ObjectReference dest = GetBuiltInWaitMarker(aiSendIndex)
+    BeginTravelToMarker(dest)
+EndFunction
+
+Function SendToCustom(int aiCustomIndex)
+    ObjectReference dest = GetCustomWaitMarker(aiCustomIndex)
+    BeginTravelToMarker(dest)
+EndFunction
+
+Function ToggleQuestMarker()
+    QuestMarkerEnabled = !QuestMarkerEnabled
+    UpdateQuestMarkerDisplay()
+EndFunction
+
+Function UpdateQuestMarkerDisplay()
+    bool show = QuestMarkerEnabled && Hauler && !Hauler.IsDisabled() && !IsTraveling()
+    SetObjectiveDisplayed(Consts.EH_ObjectiveHaulerMarker, show)
+EndFunction
+
 Function RequestWorkshopDrop()
+    if !CanIssueCommand()
+        ShowTravelBusy()
+        return
+    endif
     WorkshopParentScript workshopParent = WorkshopParentScript.GetWorkshopParentScript()
     if !workshopParent
         return
@@ -57,43 +181,21 @@ Function RequestWorkshopDrop()
         return
     endif
     WorkshopScript workshop = workshopParent.GetWorkshopAtLocation(here)
-    if workshop
-        SetDropWorkshop(workshop.GetContainer())
-    endif
-EndFunction
-
-Function SetDropWorkshop(ObjectReference akWorkshopContainer)
-    DropWorkshopContainer = akWorkshopContainer
-    Actor hauler = HaulerAlias.GetActorRef()
-    if !hauler || !akWorkshopContainer
+    if !workshop
         return
     endif
-    SetHaulerState(Consts.EH_StateEnRouteDrop)
+    ObjectReference container = workshop.GetContainer()
+    if !container
+        return
+    endif
+    DropWorkshopContainer = container
+    if !BeginTravelToMarker(container)
+        return
+    endif
+    HaulerState = Consts.EH_StateEnRouteDrop
     if MsgDropStarted
         MsgDropStarted.Show()
     endif
-    hauler.MoveTo(akWorkshopContainer)
-    StartTimerGameTime(Consts.EH_TravelGameTimeHours, 1)
-EndFunction
-
-Function BeginRecall(int aiTarget)
-    Actor hauler = HaulerAlias.GetActorRef()
-    if !hauler
-        if MsgNoHauler
-            MsgNoHauler.Show()
-        endif
-        return
-    endif
-    ObjectReference dest = GetRecallMarker(aiTarget)
-    if !dest
-        return
-    endif
-    SetHaulerState(Consts.EH_StateEnRouteRecall)
-    if MsgRecallStarted
-        MsgRecallStarted.Show()
-    endif
-    hauler.MoveTo(dest)
-    StartTimerGameTime(Consts.EH_TravelGameTimeHours, 1)
 EndFunction
 
 Event OnTimerGameTime(int aiTimerID)
@@ -105,34 +207,19 @@ Event OnTimerGameTime(int aiTimerID)
 EndEvent
 
 Function OnTravelTimerComplete()
-    int haulerPhase = HaulerState
-    Actor hauler = HaulerAlias.GetActorRef()
-    if haulerPhase == Consts.EH_StateEnRouteDrop
-        if hauler && DropWorkshopContainer
-            EH_Util.TransferHaulerCargo(hauler, DropWorkshopContainer)
-        endif
-        SetHaulerState(Consts.EH_StateFollow)
-        if hauler
-            hauler.MoveTo(Game.GetPlayer())
-        endif
+    int phase = HaulerState
+    if !Hauler || !TravelDestination
+        HaulerState = Consts.EH_StateWaiting
         return
     endif
-    if haulerPhase == Consts.EH_StateEnRouteRecall
-        SetHaulerState(Consts.EH_StateWaitingRecall)
-        return
+    Hauler.MoveTo(TravelDestination)
+    Hauler.Enable()
+    if phase == Consts.EH_StateEnRouteDrop
+        if DropWorkshopContainer
+            EH_Util.TransferHaulerCargo(Hauler, DropWorkshopContainer)
+        endif
+        DropWorkshopContainer = None
     endif
-EndFunction
-
-Function SetHaulerState(int aiState)
-    HaulerState = aiState
-EndFunction
-
-ObjectReference Function GetRecallMarker(int aiTarget)
-    if aiTarget == Consts.EH_RecallDiamondCity
-        return Game.GetFormFromFile(0x00148B66, "Fallout4.esm") as ObjectReference
-    endif
-    if aiTarget == Consts.EH_RecallGoodneighbor
-        return Game.GetFormFromFile(0x000625DA, "Fallout4.esm") as ObjectReference
-    endif
-    return None
+    HaulerState = Consts.EH_StateWaiting
+    UpdateQuestMarkerDisplay()
 EndFunction

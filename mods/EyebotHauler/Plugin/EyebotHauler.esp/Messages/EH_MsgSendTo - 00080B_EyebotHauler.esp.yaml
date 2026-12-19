@@ -1,0 +1,26 @@
+FormKey: 00080B:EyebotHauler.esp
+EditorID: EH_MsgSendTo
+Description:
+  TargetLanguage: English
+  Value: Send the hauler to wait at…
+MenuButtons:
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Diamond City (market gate)
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Goodneighbor (alley entrance)
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Last marked wait point
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Back
