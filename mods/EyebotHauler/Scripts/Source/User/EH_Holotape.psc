@@ -14,11 +14,28 @@ Event OnRead()
 EndEvent
 
 Function ShowRootMenu()
-    Message root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+    Message root = None
+    if MainQuest.IsDebugMenuEnabled()
+        root = Game.GetFormFromFile(Consts.EH_FormMsgRootDebug, "EyebotHauler.esp") as Message
+    endif
+    if !root
+        root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+    endif
     if !root
         return
     endif
+    bool debugMenu = MainQuest.IsDebugMenuEnabled()
     int choice = root.Show()
+    if debugMenu
+        if choice == 4
+            MainQuest.DebugSpawnHaulerAtPlayer()
+            return
+        elseif choice == 5
+            return
+        endif
+    elseif choice == 4
+        return
+    endif
     if choice == 0
         ShowSendMenu()
     elseif choice == 1

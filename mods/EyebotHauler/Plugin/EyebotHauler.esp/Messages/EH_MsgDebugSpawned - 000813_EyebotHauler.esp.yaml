@@ -1,0 +1,5 @@
+FormKey: 000813:EyebotHauler.esp
+EditorID: EH_MsgDebugSpawned
+Description:
+  TargetLanguage: English
+  Value: Hauler unit spawned at your location and is ready for holotape commands.

@@ -1,0 +1,36 @@
+FormKey: 00080F:EyebotHauler.esp
+EditorID: EH_MsgRootDebug
+Description:
+  TargetLanguage: English
+  Value: 'Eyebot Hauler — command (debug options on)'
+MenuButtons:
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Send hauler…
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Mark wait point here
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Toggle hauler quest marker
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Send to workshop (unload)
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: 'Spawn hauler here (skip intro)'
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Cancel
