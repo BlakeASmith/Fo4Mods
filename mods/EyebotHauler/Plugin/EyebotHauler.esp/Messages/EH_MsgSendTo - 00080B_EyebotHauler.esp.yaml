@@ -2,7 +2,7 @@ FormKey: 00080B:EyebotHauler.esp
 EditorID: EH_MsgSendTo
 Description:
   TargetLanguage: English
-  Value: Send the hauler to wait at…
+  Value: 'Step 2 — send the hauler to wait at…'
 MenuButtons:
 - Flags:
   - UseKey

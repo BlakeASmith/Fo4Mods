@@ -1,0 +1,31 @@
+FormKey: 00080E:EyebotHauler.esp
+EditorID: EH_MsgDeposit
+Description:
+  TargetLanguage: English
+  Value: 'Step 1 — deposit loot at workshop (separate from where it waits)'
+MenuButtons:
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Skip deposit (wait only)
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Current settlement workshop
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Sanctuary Hills workbench
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Red Rocket workbench
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Back

@@ -8,7 +8,12 @@ MenuButtons:
   - UseKey
   Text:
     TargetLanguage: English
-    Value: Send hauler…
+    Value: Send hauler (wait only)…
+- Flags:
+  - UseKey
+  Text:
+    TargetLanguage: English
+    Value: Plan trip (deposit + wait)…
 - Flags:
   - UseKey
   Text:

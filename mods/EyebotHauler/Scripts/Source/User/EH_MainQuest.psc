@@ -5,6 +5,7 @@ EH_Constants Property Consts Auto
 Actor Property Hauler Auto hidden
 ObjectReference Property TravelDestination Auto hidden
 ObjectReference Property DropWorkshopContainer Auto hidden
+ObjectReference Property AfterDropWaitDestination Auto hidden
 bool Property QuestMarkerEnabled = false Auto hidden
 int Property HaulerState = 0 Auto hidden
 
@@ -117,7 +118,11 @@ Function AddWaitLocationAtPlayer()
 EndFunction
 
 bool Function BeginTravelToMarker(ObjectReference akMarker)
-    if !akMarker
+    return BeginEnRouteTo(akMarker, Consts.EH_StateTraveling, true)
+EndFunction
+
+bool Function BeginEnRouteTo(ObjectReference akDest, int aiState, bool abDepartFromPlayer)
+    if !akDest
         return false
     endif
     if !CanIssueCommand()
@@ -130,21 +135,78 @@ bool Function BeginTravelToMarker(ObjectReference akMarker)
         endif
         return false
     endif
-    TravelDestination = akMarker
-    HaulerState = Consts.EH_StateTraveling
-    StartTravelVisual()
+    TravelDestination = akDest
+    HaulerState = aiState
+    if abDepartFromPlayer
+        StartTravelVisualDepartPlayer()
+    else
+        StartTravelVisualHideInPlace()
+    endif
     StartTimerGameTime(Consts.EH_TravelGameTimeHours, 1)
     UpdateQuestMarkerDisplay()
     return true
 EndFunction
 
-Function StartTravelVisual()
+ObjectReference Function ResolveDepositContainer(int aiDepositChoice)
+    if aiDepositChoice == Consts.EH_DepositSkip
+        return None
+    endif
+    WorkshopParentScript workshopParent = WorkshopParentScript.GetWorkshopParentScript()
+    if !workshopParent
+        return None
+    endif
+    Location loc = None
+    if aiDepositChoice == Consts.EH_DepositCurrent
+        loc = Game.GetPlayer().GetCurrentLocation()
+    elseif aiDepositChoice == Consts.EH_DepositSanctuary
+        loc = Game.GetFormFromFile(0x0001DB87, "Fallout4.esm") as Location
+    elseif aiDepositChoice == Consts.EH_DepositRedRocket
+        loc = Game.GetFormFromFile(0x00020426, "Fallout4.esm") as Location
+    endif
+    if !loc
+        return None
+    endif
+    WorkshopScript workshop = workshopParent.GetWorkshopAtLocation(loc)
+    if !workshop
+        return None
+    endif
+    return workshop.GetContainer()
+EndFunction
+
+bool Function BeginPlannedTrip(int aiDepositChoice, ObjectReference akWaitMarker)
+    if !akWaitMarker
+        return false
+    endif
+    if !CanIssueCommand()
+        ShowTravelBusy()
+        return false
+    endif
+    ObjectReference container = ResolveDepositContainer(aiDepositChoice)
+    if !container
+        return BeginTravelToMarker(akWaitMarker)
+    endif
+    AfterDropWaitDestination = akWaitMarker
+    DropWorkshopContainer = container
+    bool ok = BeginEnRouteTo(container, Consts.EH_StateEnRouteDrop, true)
+    if ok && MsgDropStarted
+        MsgDropStarted.Show()
+    endif
+    return ok
+EndFunction
+
+Function StartTravelVisualDepartPlayer()
     Actor player = Game.GetPlayer()
     if !Hauler
         return
     endif
     Hauler.MoveTo(player, 120.0, 0.0, 0.0)
     Hauler.Disable()
+EndFunction
+
+Function StartTravelVisualHideInPlace()
+    if Hauler
+        Hauler.Disable()
+    endif
 EndFunction
 
 Function SendToBuiltIn(int aiSendIndex)
@@ -168,31 +230,15 @@ Function UpdateQuestMarkerDisplay()
 EndFunction
 
 Function RequestWorkshopDrop()
-    if !CanIssueCommand()
-        ShowTravelBusy()
-        return
-    endif
-    WorkshopParentScript workshopParent = WorkshopParentScript.GetWorkshopParentScript()
-    if !workshopParent
-        return
-    endif
-    Location here = Game.GetPlayer().GetCurrentLocation()
-    if !here
-        return
-    endif
-    WorkshopScript workshop = workshopParent.GetWorkshopAtLocation(here)
-    if !workshop
-        return
-    endif
-    ObjectReference container = workshop.GetContainer()
+    ObjectReference container = ResolveDepositContainer(Consts.EH_DepositCurrent)
     if !container
         return
     endif
+    AfterDropWaitDestination = None
     DropWorkshopContainer = container
-    if !BeginTravelToMarker(container)
+    if !BeginEnRouteTo(container, Consts.EH_StateEnRouteDrop, true)
         return
     endif
-    HaulerState = Consts.EH_StateEnRouteDrop
     if MsgDropStarted
         MsgDropStarted.Show()
     endif
@@ -219,6 +265,15 @@ Function OnTravelTimerComplete()
             EH_Util.TransferHaulerCargo(Hauler, DropWorkshopContainer)
         endif
         DropWorkshopContainer = None
+        if AfterDropWaitDestination
+            TravelDestination = AfterDropWaitDestination
+            AfterDropWaitDestination = None
+            HaulerState = Consts.EH_StateTraveling
+            StartTravelVisualHideInPlace()
+            StartTimerGameTime(Consts.EH_TravelGameTimeHours, 1)
+            UpdateQuestMarkerDisplay()
+            return
+        endif
     endif
     HaulerState = Consts.EH_StateWaiting
     UpdateQuestMarkerDisplay()

@@ -6,7 +6,8 @@
 - Commands come from the **holotape** (auto-granted on load). First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
-- **Workshop unload**: travels to the settlement workbench container, deposits (keeps weapon/ammo), then **stays there** waiting.
+- **Workshop unload**: travels to a workshop workbench container, deposits (keeps weapon/ammo). Deposit-only commands leave the hauler **waiting at that workshop**.
+- **Plan trip (2-step)**: holotape picks **deposit workshop** (skip / current / Sanctuary / Red Rocket) then **wait location** (DC / GN / last marked). After deposit, a second travel leg runs to the wait point (still blocked as traveling).
 
 ## Built-in wait points
 
