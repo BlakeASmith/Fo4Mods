@@ -110,29 +110,20 @@ function Get-IniKeyValue {
     return $Default
 }
 
-function Set-LockpickGlobalYaml {
+function Invoke-PluginGenerator {
     param(
-        [string]$SpriggitFolder,
-        [int]$Count
+        [string]$RepoRoot,
+        [string]$ModId,
+        [string]$OutputPath,
+        [int]$LockpickCount = 2
     )
-    $globalYaml = Get-ChildItem $SpriggitFolder -Recurse -Filter '*LockpickCount*.yaml' -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-    if (-not $globalYaml) { throw "Lockpick global yaml not found under $SpriggitFolder" }
-    $text = Get-Content $globalYaml.FullName -Raw
-    if ($text -notmatch '(?m)^\s*Data:\s*[\d.]+') { throw "Data field missing in $($globalYaml.FullName)" }
-    $updated = [regex]::Replace($text, '(?m)^(\s*Data:\s*)[\d.]+', "`${1}$Count", 1)
-    [IO.File]::WriteAllText($globalYaml.FullName, $updated)
-}
-
-function Copy-SpriggitStaging {
-    param(
-        [string]$SourceFolder,
-        [string]$DestFolder,
-        [int]$LockpickCount
-    )
-    if (Test-Path $DestFolder) { Remove-Item $DestFolder -Recurse -Force }
-    Copy-Item -Path $SourceFolder -Destination $DestFolder -Recurse -Force
-    Set-LockpickGlobalYaml -SpriggitFolder $DestFolder -Count $LockpickCount
+    $proj = Join-Path $RepoRoot 'build\PluginGenerator\PluginGenerator\PluginGenerator.csproj'
+    $genArgs = @('run', '--project', $proj, '--', '--mod', $ModId, '--output', $OutputPath)
+    if ($ModId -eq 'CarePackage') {
+        $genArgs += @('--lockpick', "$LockpickCount")
+    }
+    & dotnet @genArgs
+    if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed for $ModId" }
 }
 
 function New-CarePackageIni {
@@ -170,18 +161,19 @@ function Invoke-SpriggitDeserialize {
 New-Item -ItemType Directory -Force -Path $dist, $scriptsOut | Out-Null
 
 $spriggit = Join-Path $RepoRoot '.tools\SpriggitCLI\Spriggit.CLI.exe'
-$spriggitIn = Join-Path $RepoRoot "mods\$ModId\$($modJson.spriggitInput)"
-$spriggitDeserializePath = $spriggitIn
 $lockpickForMain = 2
 if ($modJson.configIni) {
     $iniPath = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'Lockpick' -Default '2'
     if ($parsed -match '^\d+$') { $lockpickForMain = [int]$parsed }
-    $stageYaml = Join-Path $dist 'spriggit-main'
-    Copy-SpriggitStaging -SourceFolder $spriggitIn -DestFolder $stageYaml -LockpickCount $lockpickForMain
-    $spriggitDeserializePath = $stageYaml
 }
-Invoke-SpriggitDeserialize -SpriggitExe $spriggit -InputPath $spriggitDeserializePath -OutputPath $pluginOut
+if ($modJson.pluginGenerator) {
+    Invoke-PluginGenerator -RepoRoot $RepoRoot -ModId $ModId -OutputPath $pluginOut -LockpickCount $lockpickForMain
+}
+else {
+    $spriggitIn = Join-Path $RepoRoot "mods\$ModId\$($modJson.spriggitInput)"
+    Invoke-SpriggitDeserialize -SpriggitExe $spriggit -InputPath $spriggitIn -OutputPath $pluginOut
+}
 
 if (-not (Get-ChildItem $src -Filter '*.psc')) { throw "No .psc files in $src" }
 
@@ -226,10 +218,8 @@ if ($modJson.fomodArtifactZip) {
     foreach ($n in $presets) {
         $presetRoot = Join-Path $fomodStage "presets\$n\Data"
         New-Item -ItemType Directory -Force -Path (Join-Path $presetRoot 'CarePackage') | Out-Null
-        $presetYaml = Join-Path $dist "spriggit-preset-$n"
-        Copy-SpriggitStaging -SourceFolder $spriggitIn -DestFolder $presetYaml -LockpickCount $n
         $presetEsp = Join-Path $dist "CarePackage-preset-$n.esp"
-        Invoke-SpriggitDeserialize -SpriggitExe $spriggit -InputPath $presetYaml -OutputPath $presetEsp
+        Invoke-PluginGenerator -RepoRoot $RepoRoot -ModId $ModId -OutputPath $presetEsp -LockpickCount $n
         Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
         New-CarePackageIni -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot 'CarePackage\CarePackage.ini') -LockpickCount $n
     }

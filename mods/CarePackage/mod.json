@@ -2,7 +2,7 @@
   "id": "CarePackage",
   "name": "Starter Care Package",
   "pluginFile": "CarePackage.esp",
-  "spriggitInput": "Plugin/CarePackage.esp",
+  "pluginGenerator": true,
   "artifactZip": "CarePackage.zip",
   "fomodArtifactZip": "CarePackage-FOMOD.zip",
   "scriptsSource": "Scripts/Source/User",
