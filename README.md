@@ -38,7 +38,7 @@ Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/EyebotHauler.esp`, comp
 
 ## Starter Lockpicks
 
-Separate mod under `mods/StarterLockpicks/` (own scripts, `mod.json`, FOMOD, and `mods/StarterLockpicks/build/PluginGenerator/` for the `.esp`). On a new game, adds **bobby pins** (default **2**). Configure via `Config/StarterLockpicks.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as one **`StarterLockpicks.zip`** FOMOD package (install with MO2/Vortex; manual install: merge `base/Data/` after picking a preset folder, or use the installer).
+Separate mod under `mods/StarterLockpicks/` (see **`mods/StarterLockpicks/DESIGN.md`** for lore: vault personal-effects box / future bug-out bag; small pre-War items only). On a new game, adds **bobby pins** (default **2**). Configure via `Config/StarterLockpicks.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as one **`StarterLockpicks.zip`** FOMOD package (MO2/Vortex).
 
 ## Downloads (GitHub Releases)
 
