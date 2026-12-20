@@ -12,16 +12,19 @@ Items must pass **all** of:
 
 1. **Lore-plausible** — on their person Oct 23, 2077, or packed in Nate’s **small backpack–sized** bug-out bag (not a full ruck or vehicle kit).
 2. **Small / personal scale** — pocket items or modest bag contents; **not** weapons, armor, or bulky field gear.
-3. **Less annoying, not easier** — reduces tedium (locks, tiny fix-it gaps), not combat or survival power (no stimpaks, ammo stacks, chems, caps, etc.).
+3. **Less annoying, not easier** — reduces tedium (locks, tiny fix-it gaps), not combat or survival power (no stimpaks, ammo stacks, chems, **post-War caps**, etc.).
 4. **Pre-War personal effects** — vault storage explains good condition.
 
 **Bug-out bag mental model:** room for **personal preparedness**, not loadout—e.g. a single tube of glue, small multitool *without* treating it as a combat knife grant, spare batteries, not a rifle or armor set.
 
 **Examples that fit today**
 
-| Item        | Rationale                                                |
-| ----------- | -------------------------------------------------------- |
-| Bobby pins  | Pocket / purse; also reasonable loose in the bag         |
+| Item            | Rationale                                                                 |
+| --------------- | ------------------------------------------------------------------------- |
+| Bobby pins      | Pocket / purse; also reasonable loose in the bag                          |
+| Pre-War Money   | Wallet / bag cash on Oct 23; **not** spendable as caps (FO4 junk/flavor) |
+
+**Pre-War Money (FO4):** `Fallout4.esm` junk bill (`PreWarMoney` / **0000037F**). Vendors use **caps**, so this is **lore and inventory clutter**, not shopping power. Scrapping yields a little **cloth**—minor at sane stacks (e.g. 5–20 bills), not a crafting windfall. Default **0** in INI until implemented; prefer small counts.
 
 **Examples that do not fit**
 
