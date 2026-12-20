@@ -110,6 +110,25 @@ function Get-IniKeyValue {
     return $Default
 }
 
+function Get-BuiltPluginGeneratorExe {
+    param([string]$GeneratorProject)
+    $projectPath = (Resolve-Path $GeneratorProject).Path
+    if ($script:PluginGeneratorExeByProject.ContainsKey($projectPath)) {
+        return $script:PluginGeneratorExeByProject[$projectPath]
+    }
+    & dotnet build $projectPath -c Release --nologo -v:q
+    if ($LASTEXITCODE -ne 0) { throw "PluginGenerator build failed ($projectPath)" }
+    $projName = [IO.Path]::GetFileNameWithoutExtension($projectPath)
+    $exe = Get-ChildItem (Join-Path (Split-Path $projectPath -Parent) 'bin/Release') -Recurse -Filter "$projName.exe" |
+        Sort-Object FullName -Descending |
+        Select-Object -First 1
+    if (-not $exe) { throw "PluginGenerator exe not found after build ($projName)" }
+    $script:PluginGeneratorExeByProject[$projectPath] = $exe.FullName
+    return $exe.FullName
+}
+
+$script:PluginGeneratorExeByProject = @{}
+
 function Invoke-PluginGenerator {
     param(
         [string]$GeneratorProject,
@@ -117,15 +136,16 @@ function Invoke-PluginGenerator {
         [hashtable]$ExtraArgs = @{},
         [switch]$Quiet
     )
-    $genArgs = @('run', '--project', $GeneratorProject, '--', '--output', $OutputPath)
+    $exe = Get-BuiltPluginGeneratorExe -GeneratorProject $GeneratorProject
+    $genArgs = @('--output', $OutputPath)
     foreach ($key in $ExtraArgs.Keys) {
         $genArgs += @("--$key", "$($ExtraArgs[$key])")
     }
     if ($Quiet) {
-        & dotnet @genArgs *> $null
+        & $exe @genArgs *> $null
     }
     else {
-        & dotnet @genArgs
+        & $exe @genArgs
     }
     if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed ($GeneratorProject)" }
 }
