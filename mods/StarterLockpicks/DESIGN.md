@@ -2,31 +2,33 @@
 
 ## Story framing (canonical intent)
 
-When Nate and Nora entered Vault 111, they changed into cryo jumpsuits. **Personal effects** (wallet, keys, hairpins, etc.) were **stowed in a labeled box** and held by Vault-Tec until retrieval. Those items are **pre-War**, small, and **well preserved** in storage—not loot from the wasteland.
+When Nate and Nora entered Vault 111, they changed into cryo jumpsuits. **Personal effects** from their pockets (wallet, keys, a couple of bobby pins, etc.) went into a **labeled box**. Nate’s **bug-out bag**—about the size of a **small backpack**, packed because he’s an Army vet—was **stowed with their gear** and held by Vault-Tec until retrieval. Everything is **pre-War**, **well preserved** in vault storage, not wasteland loot.
 
-**Nate** (Army vet) would also have kept a **bug-out bag** at home; a **future** version of this mod may extend the intro so the player grabs that bag before leaving the house, then collects it from a **holding area just outside the cryo pods** after thawing. Until then, delivery is abstracted as “your stored personal effects.”
+**Future** implementation may show this in-game: grab the bag before leaving the Sanctuary house, then pick it up from a **holding area just outside the cryo pods** after thawing. **Today**, delivery is abstracted as “you recover your stowed personal effects and bug-out bag contents.”
 
 ## What may be granted
 
 Items must pass **all** of:
 
-1. **Lore-plausible** — something Nate or Nora could have had **on their person** (or in that bag) on Oct 23, 2077.
-2. **Small** — fits a pocket, purse, or daypack / duffel; **not** weapons, armor, or bulky gear.
-3. **Less annoying, not easier** — reduces tedium (e.g. lockpicks for doors), not combat or survival power (no stimpaks, ammo stacks, chems, caps, etc.).
-4. **Pre-War personal effects** — not post-War salvage; vault storage explains good condition.
+1. **Lore-plausible** — on their person Oct 23, 2077, or packed in Nate’s **small backpack–sized** bug-out bag (not a full ruck or vehicle kit).
+2. **Small / personal scale** — pocket items or modest bag contents; **not** weapons, armor, or bulky field gear.
+3. **Less annoying, not easier** — reduces tedium (locks, tiny fix-it gaps), not combat or survival power (no stimpaks, ammo stacks, chems, caps, etc.).
+4. **Pre-War personal effects** — vault storage explains good condition.
+
+**Bug-out bag mental model:** room for **personal preparedness**, not loadout—e.g. a single tube of glue, small multitool *without* treating it as a combat knife grant, spare batteries, not a rifle or armor set.
 
 **Examples that fit today**
 
-| Item        | Rationale                                      |
-| ----------- | ---------------------------------------------- |
-| Bobby pins  | Nora/Nate plausibly had one or two in a purse |
+| Item        | Rationale                                                |
+| ----------- | -------------------------------------------------------- |
+| Bobby pins  | Pocket / purse; also reasonable loose in the bag         |
 
 **Examples that do not fit**
 
 - Firearms, melee weapons, armor
 - Stimpaks, food, water, RadAway, chems
-- Meaningful ammo, grenades, fusion cores (unless a later, highly scoped exception is designed in lore)
-- Large crafting hauls
+- Meaningful ammo, grenades, fusion cores
+- Large crafting hauls or “survival crate” quantities
 
 New `[Items]` keys must be documented here before implementation.
 
@@ -37,14 +39,11 @@ New `[Items]` keys must be documented here before implementation.
 
 ## Alternate starts and mid-save install
 
-Not modeled in the vault sequence yet; behavior is intentional:
+Vault retrieval is not scripted yet:
 
-- **SKK Fast Start**, **other alternate openings**, or **first load on an existing save**: items **go straight to inventory** (same as now). Lore above still describes *what* the items are meant to be; *when* you receive them is abstracted.
-
-A future intro/holding-area beat would align vanilla new-game timing with the box / bug-out bag fiction.
+- **SKK Fast Start**, **other alternate openings**, or **first load on an existing save**: items **go straight to inventory**. Lore still treats them as bag/box contents; timing is abstracted.
 
 ## Future work (not in scope yet)
 
-- Vault 111 holding-area container or scripted beat after cryo
-- Optional Nate bug-out bag prop + intro animation hook
-- Additional INI items that obey the policy table above
+- Intro hook + holding-area pickup for the bug-out bag
+- Additional INI items that obey the policy above (bag-scale, annoyance-only)
