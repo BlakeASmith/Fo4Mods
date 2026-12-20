@@ -34,7 +34,7 @@ Local build (after fetching tools into `.tools/` as in CI):
 .github/scripts/Build-Mod.ps1 -ModId EyebotHauler
 ```
 
-Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/`, Scripts under `Data/Scripts/User/`).
+Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/EyebotHauler.esp`, compiled scripts as loose `Data/Scripts/*.pex`).
 
 ## Starter Lockpicks
 

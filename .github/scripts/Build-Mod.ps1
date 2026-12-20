@@ -195,9 +195,11 @@ $zipPath = Join-Path $dist $modJson.artifactZip
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 $stage = Join-Path $dist 'package'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Data\Scripts\User') | Out-Null
+# Compiled scripts must match plugin script names at Data/Scripts/*.pex (not Source/User).
+# See https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?
+New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Data\Scripts') | Out-Null
 Copy-Item $pluginOut (Join-Path $stage "Data\$($modJson.pluginFile)")
-Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\User\')
+Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\')
 if ($modJson.configIni -and $modJson.configIniDataPath) {
     $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
@@ -216,11 +218,11 @@ if ($modJson.fomodArtifactZip) {
     $iniDataRel = $modJson.configIniDataPath
     $iniDataDir = if ($iniDataRel) { Split-Path $iniDataRel -Parent } else { '' }
     $baseData = Join-Path $fomodStage 'base\Data'
-    $baseDirs = @(Join-Path $baseData 'Scripts\User')
+    $baseDirs = @(Join-Path $baseData 'Scripts')
     if ($iniDataDir) { $baseDirs += Join-Path $baseData $iniDataDir }
     New-Item -ItemType Directory -Force -Path $baseDirs | Out-Null
     Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
-    Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\User\')
+    Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\')
     if ($iniDataRel) {
         New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain
     }
