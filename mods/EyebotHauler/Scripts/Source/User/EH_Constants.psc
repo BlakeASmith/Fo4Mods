@@ -19,6 +19,8 @@ int Property EH_MaxCustomWaits = 8 AutoReadOnly
 
 int Property EH_ObjectiveHaulerMarker = 10 AutoReadOnly
 
+int Property EH_FormControlRemote = 0x00000815 AutoReadOnly
+int Property EH_FormLegacyControlRemote = 0x00000800 AutoReadOnly
 int Property EH_FormEnableDebugSpawn = 0x00000811 AutoReadOnly
 int Property EH_FormHaulerUnlocked = 0x00000812 AutoReadOnly
 int Property EH_FormMsgRootDebug = 0x0000080F AutoReadOnly

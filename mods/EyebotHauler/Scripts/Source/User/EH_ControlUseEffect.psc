@@ -1,5 +1,5 @@
 Scriptname EH_ControlUseEffect extends ActiveMagicEffect
-{ Ingestible use: queue menu on EH_MainQuest; re-add aid here (never Startup — avoids mid-use re-grant). }
+{ Ingestible use (PJRM2-style): wait out UI, show menu on quest, re-add aid. }
 
 Actor Property PlayerRef Auto
 Form Property ControlRemote Auto
@@ -16,12 +16,15 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
 
     EH_MainQuest mq = ResolveMainQuest()
     if mq
-        mq.EnqueueCommandMenu()
+        mq.CommandMenuQueued = true
+        Utility.WaitMenuMode(0.35)
+        mq.ShowHolotapeCommandMenu()
+        mq.CommandMenuQueued = false
     endif
 
     Form remote = ControlRemote
     if !remote
-        remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
+        remote = Game.GetFormFromFile(0x00000815, "EyebotHauler.esp")
     endif
     if remote
         player.AddItem(remote, 1, true)

@@ -4,7 +4,7 @@
 
 - The hauler does **not** follow the player. It **waits** at destinations.
 - Release zip ships `Data/Scripts/*.pex` (not under `Scripts/Source` or a `User` subfolder); plugin script names are un-namespaced (`EH_MainQuest`, etc.). See [CK Papyrus FAQs — compiled script location](https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?).
-- Commands from favoritable **Aid** item **Eyebot Hauler Remote** (`000800`): ingestible → MGEF `EH_ControlUseME` (`CastType: FireAndForget`, archetype **Script**) → `EH_ControlUseEffect` (VMAD: `PlayerRef`, `ControlRemote`, quest + messages) waits out UI with `Utility.WaitMenuMode`, `Message.Show` on root, `EH_MainQuest.ApplyRootMenuChoice`, then **only then** re-adds the remote via `PlayerRef.AddItem` (do not call `Startup()` from the effect—it would re-grant while count is 0 mid-use). **Reference:** [Portable Junk Recycler Mk 2](https://github.com/rux616/Portable-Junk-Recycler-Mk-2) (`PJRM2_EffectManager.psc`). Auto-granted by `EH_MainQuest` on bootstrap/location change.
+- Commands from favoritable **Aid** item **Eyebot Hauler Remote** (`000815`; legacy `000800` holotape/aid removed on load): ingestible → MGEF `EH_ControlUseME` → `EH_ControlUseEffect` calls `Utility.WaitMenuMode`, `EH_MainQuest.ShowHolotapeCommandMenu`, then re-adds `000815`. **Reference:** PJRM2 `PJRM2_EffectManager.psc`. Auto-granted by `EH_MainQuest` after `MigrateLegacyControlRemote`.
 - First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
@@ -44,9 +44,8 @@ Do these before more code changes; each answers a different layer.
    Look for `EH_ControlUseEffect` / `EnqueueCommandMenu` / `ShowHolotapeCommandMenu`.  
    No lines → script MGEF likely not firing or PEX not loaded; re-grant may be `GrantControlHolotapeIfNeeded` only.
 
-3. **Stale holotape → aid on same FormID `000800`**  
-   PR #14 reused `000800` (was holotape, now ingestible). Favorites/saves can keep old behavior.  
-   Drop favorite, `removeitem 800`, install matching zip, `additem 800 1`, re-favorite, retry.
+3. **Stale favorite on legacy `000800`**  
+   On load the quest strips legacy `000800` and grants `000815`. Unfavorite old remote, favorite the new **Eyebot Hauler Remote** (`000815`), retry.
 
 Install tag **`EyebotHauler-pre-<mod.json version>`** from [Releases](https://github.com/BlakeASmith/Fo4Mods/releases) (enable Pre-releases). Confirm `mods/EyebotHauler/mod.json` **version** matches the tag you downloaded.
 

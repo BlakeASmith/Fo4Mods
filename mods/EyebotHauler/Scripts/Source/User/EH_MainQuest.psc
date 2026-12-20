@@ -7,6 +7,8 @@ int Property EH_SendDiamondCity = 0 AutoReadOnly
 int Property EH_SendGoodneighbor = 1 AutoReadOnly
 int Property EH_MaxCustomWaits = 8 AutoReadOnly
 int Property EH_ObjectiveHaulerMarker = 10 AutoReadOnly
+int Property EH_FormControlRemote = 0x00000815 AutoReadOnly
+int Property EH_FormLegacyControlRemote = 0x00000800 AutoReadOnly
 int Property EH_FormEnableDebugSpawn = 0x00000811 AutoReadOnly
 int Property EH_FormHaulerUnlocked = 0x00000812 AutoReadOnly
 int Property EH_FormMsgRootDebug = 0x0000080F AutoReadOnly
@@ -115,9 +117,24 @@ Function GrantControlHolotapeIfNeeded()
         return
     endif
     Actor player = Game.GetPlayer()
-    Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
-    if holotape && player.GetItemCount(holotape, false) == 0
-        player.AddItem(holotape, 1, true)
+    if !player
+        return
+    endif
+    MigrateLegacyControlRemote(player)
+    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
+    if remote && player.GetItemCount(remote, false) == 0
+        player.AddItem(remote, 1, true)
+    endif
+EndFunction
+
+Function MigrateLegacyControlRemote(Actor player)
+    Form legacy = Game.GetFormFromFile(EH_FormLegacyControlRemote, "EyebotHauler.esp")
+    if !legacy
+        return
+    endif
+    int n = player.GetItemCount(legacy, false)
+    if n > 0
+        player.RemoveItem(legacy, n, true)
     endif
 EndFunction
 
@@ -249,10 +266,7 @@ Function DebugSpawnHaulerAtPlayer()
     HaulerState = EH_StateWaiting
     TravelDestination = None
     SetHaulerUnlocked(true)
-    Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
-    if holotape && player.GetItemCount(holotape, false) == 0
-        player.AddItem(holotape, 1, true)
-    endif
+    GrantControlHolotapeIfNeeded()
     Message spawned = Game.GetFormFromFile(EH_FormMsgDebugSpawned, "EyebotHauler.esp") as Message
     if spawned
         spawned.Show()
