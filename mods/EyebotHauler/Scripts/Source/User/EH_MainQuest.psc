@@ -29,6 +29,7 @@ Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
 
 int Property BootPasses = 0 Auto hidden
+bool Property CommandMenuPending = false Auto hidden
 
 Event OnInit()
     BootPasses = 0
@@ -38,6 +39,13 @@ Event OnInit()
 EndEvent
 
 Event OnUpdate()
+    if CommandMenuPending
+        TryShowScheduledCommandMenu()
+        if CommandMenuPending
+            RegisterForSingleUpdate(0.25)
+        endif
+        return
+    endif
     BootPasses += 1
     Startup()
     if BootPasses < 8
@@ -80,6 +88,27 @@ Function GrantControlHolotapeIfNeeded()
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
     endif
+EndFunction
+
+Function ScheduleCommandMenu()
+    CommandMenuPending = true
+    RegisterForMenuOpenCloseEvent("PipboyMenu")
+    RegisterForMenuOpenCloseEvent("FavoritesMenu")
+    RegisterForSingleUpdate(0.25)
+EndFunction
+
+Function TryShowScheduledCommandMenu()
+    if !CommandMenuPending
+        return
+    endif
+    if Utility.IsInMenuMode()
+        return
+    endif
+    CommandMenuPending = false
+    UnregisterForMenuOpenCloseEvent("PipboyMenu")
+    UnregisterForMenuOpenCloseEvent("FavoritesMenu")
+    Utility.WaitMenuMode(0.15)
+    ShowHolotapeCommandMenu()
 EndFunction
 
 Function ShowHolotapeCommandMenu()
@@ -159,7 +188,7 @@ EndFunction
 bool Function IsDebugMenuEnabled()
     GlobalVariable flag = Game.GetFormFromFile(EH_FormEnableDebugSpawn, "EyebotHauler.esp") as GlobalVariable
     if !flag
-        return true
+        return false
     endif
     return flag.GetValue() > 0.0
 EndFunction
@@ -355,6 +384,15 @@ Function RequestWorkshopDrop()
         MsgDropStarted.Show()
     endif
 EndFunction
+
+Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
+    if !CommandMenuPending || abOpening
+        return
+    endif
+    if asMenuName == "PipboyMenu" || asMenuName == "FavoritesMenu"
+        TryShowScheduledCommandMenu()
+    endif
+EndEvent
 
 Event OnTimerGameTime(int aiTimerID)
     if aiTimerID != 1
