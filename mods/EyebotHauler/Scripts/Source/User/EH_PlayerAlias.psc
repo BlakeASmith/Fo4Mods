@@ -1,7 +1,10 @@
 Scriptname EH_PlayerAlias extends ReferenceAlias
 
 Event OnInit()
-    Actor player = GetReference() as Actor
+    Actor player = GetActorRef()
+    if !player
+        player = GetReference() as Actor
+    endif
     if player
         RegisterForRemoteEvent(player, "OnPlayerLoadGame")
         RegisterForRemoteEvent(player, "OnLocationChange")

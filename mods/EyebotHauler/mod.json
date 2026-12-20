@@ -1,6 +1,6 @@
 {
   "id": "EyebotHauler",
-  "version": "0.2.17",
+  "version": "0.2.18",
   "name": "Eyebot Hauler",
   "pluginFile": "EyebotHauler.esp",
   "spriggitInput": "Plugin/EyebotHauler.esp",
@@ -13,6 +13,7 @@
     "EH_MainQuest.psc",
     "EH_PlayerAlias.psc",
     "EH_HaulerActor.psc",
-    "EH_ControlUseEffect.psc"
+    "EH_ControlUseEffect.psc",
+    "EH_Holotape.psc"
   ]
 }

@@ -8,6 +8,7 @@ int Property EH_SendGoodneighbor = 1 AutoReadOnly
 int Property EH_MaxCustomWaits = 8 AutoReadOnly
 int Property EH_ObjectiveHaulerMarker = 10 AutoReadOnly
 int Property EH_FormControlRemote = 0x00000815 AutoReadOnly
+int Property EH_FormControlHolotape = 0x00000816 AutoReadOnly
 int Property EH_FormLegacyControlRemote = 0x00000800 AutoReadOnly
 int Property EH_FormEnableDebugSpawn = 0x00000811 AutoReadOnly
 int Property EH_FormHaulerUnlocked = 0x00000812 AutoReadOnly
@@ -122,6 +123,10 @@ bool Function PlayerHasControlRemoteActor(Actor player)
     if remote && player.GetItemCount(remote, false) > 0
         return true
     endif
+    Form holotape = Game.GetFormFromFile(EH_FormControlHolotape, "EyebotHauler.esp")
+    if holotape && player.GetItemCount(holotape, false) > 0
+        return true
+    endif
     return false
 EndFunction
 
@@ -158,9 +163,14 @@ Function GrantControlHolotapeToActor(Actor player)
         return
     endif
     MigrateLegacyControlRemote(player)
-    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
-    if remote && player.GetItemCount(remote, false) == 0
-        player.AddItem(remote, 1, true)
+    GrantControlItemIfMissing(player, EH_FormControlHolotape)
+    GrantControlItemIfMissing(player, EH_FormControlRemote)
+EndFunction
+
+Function GrantControlItemIfMissing(Actor player, int aiFormId)
+    Form item = Game.GetFormFromFile(aiFormId, "EyebotHauler.esp")
+    if item && player.GetItemCount(item, false) == 0
+        player.AddItem(item, 1, true)
     endif
 EndFunction
 
