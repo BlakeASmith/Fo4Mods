@@ -7,6 +7,8 @@ int Property EH_SendDiamondCity = 0 AutoReadOnly
 int Property EH_SendGoodneighbor = 1 AutoReadOnly
 int Property EH_MaxCustomWaits = 8 AutoReadOnly
 int Property EH_ObjectiveHaulerMarker = 10 AutoReadOnly
+int Property EH_FormControlRemote = 0x00000815 AutoReadOnly
+int Property EH_FormLegacyControlRemote = 0x00000800 AutoReadOnly
 int Property EH_FormEnableDebugSpawn = 0x00000811 AutoReadOnly
 int Property EH_FormHaulerUnlocked = 0x00000812 AutoReadOnly
 int Property EH_FormMsgRootDebug = 0x0000080F AutoReadOnly
@@ -33,6 +35,8 @@ Message Property MsgDropStarted Auto
 
 int Property BootPasses = 0 Auto hidden
 bool Property CommandMenuQueued = false Auto hidden
+bool Property PlayerEventsHooked = false Auto hidden
+int Property EH_MaxBootPasses = 45 AutoReadOnly
 
 Event OnInit()
     BootPasses = 0
@@ -46,12 +50,18 @@ Event OnUpdate()
         TryShowQueuedCommandMenu()
         return
     endif
+    RegisterPlayerEvents()
     BootPasses += 1
-    Startup()
-    if BootPasses < 8
+    if !IsRunning()
+        Start()
+    endif
+    GrantControlHolotapeIfNeeded()
+    if PlayerHasControlRemote()
+        UnregisterForUpdate()
+    elseif BootPasses < EH_MaxBootPasses
         RegisterForSingleUpdate(2.0)
     else
-        UnregisterForUpdate()
+        RegisterForSingleUpdate(10.0)
     endif
 EndEvent
 
@@ -75,18 +85,44 @@ EndFunction
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
     BootPasses = 0
-    RegisterPlayerEvents()
-    Startup()
-    RegisterForSingleUpdate(2.0)
+    PlayerEventsHooked = false
+    if !IsRunning()
+        Start()
+    endif
+    RegisterPlayerEventsFromAlias(akSender)
+    GrantControlHolotapeToActor(akSender)
+    RegisterForSingleUpdate(1.0)
 EndEvent
 
 Function RegisterPlayerEvents()
-    Actor player = Game.GetPlayer()
+    RegisterPlayerEventsFromAlias(Game.GetPlayer())
+EndFunction
+
+Function RegisterPlayerEventsFromAlias(Actor player)
+    if PlayerEventsHooked
+        return
+    endif
     if !player
         return
     endif
     RegisterForRemoteEvent(player, "OnPlayerLoadGame")
     RegisterForRemoteEvent(player, "OnLocationChange")
+    PlayerEventsHooked = true
+EndFunction
+
+bool Function PlayerHasControlRemote()
+    return PlayerHasControlRemoteActor(Game.GetPlayer())
+EndFunction
+
+bool Function PlayerHasControlRemoteActor(Actor player)
+    if !player
+        return false
+    endif
+    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
+    if remote && player.GetItemCount(remote, false) > 0
+        return true
+    endif
+    return false
 EndFunction
 
 Function Startup()
@@ -107,17 +143,35 @@ Function EnsureRunningOnly()
 EndFunction
 
 Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
-    GrantControlHolotapeIfNeeded()
+    GrantControlHolotapeToActor(akSender)
 EndEvent
 
 Function GrantControlHolotapeIfNeeded()
+    GrantControlHolotapeToActor(Game.GetPlayer())
+EndFunction
+
+Function GrantControlHolotapeToActor(Actor player)
     if CommandMenuQueued
         return
     endif
-    Actor player = Game.GetPlayer()
-    Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
-    if holotape && player.GetItemCount(holotape, false) == 0
-        player.AddItem(holotape, 1, true)
+    if !player
+        return
+    endif
+    MigrateLegacyControlRemote(player)
+    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
+    if remote && player.GetItemCount(remote, false) == 0
+        player.AddItem(remote, 1, true)
+    endif
+EndFunction
+
+Function MigrateLegacyControlRemote(Actor player)
+    Form legacy = Game.GetFormFromFile(EH_FormLegacyControlRemote, "EyebotHauler.esp")
+    if !legacy
+        return
+    endif
+    int n = player.GetItemCount(legacy, false)
+    if n > 0
+        player.RemoveItem(legacy, n, true)
     endif
 EndFunction
 
@@ -249,10 +303,7 @@ Function DebugSpawnHaulerAtPlayer()
     HaulerState = EH_StateWaiting
     TravelDestination = None
     SetHaulerUnlocked(true)
-    Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
-    if holotape && player.GetItemCount(holotape, false) == 0
-        player.AddItem(holotape, 1, true)
-    endif
+    GrantControlHolotapeIfNeeded()
     Message spawned = Game.GetFormFromFile(EH_FormMsgDebugSpawned, "EyebotHauler.esp") as Message
     if spawned
         spawned.Show()
