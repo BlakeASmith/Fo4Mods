@@ -4,7 +4,7 @@
 
 - The hauler does **not** follow the player. It **waits** at destinations.
 - Release zip ships `Data/Scripts/*.pex` (not under `Scripts/Source` or a `User` subfolder); plugin script names are un-namespaced (`EH_MainQuest`, etc.). See [CK Papyrus FAQs — compiled script location](https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?).
-- Commands come from holotape **Eyebot Hauler Control** (auto-granted when `EH_MainQuest` runs — **Start Game Enabled**). Re-grants on location change (helps SKK Fast Start). Use **Inventory → Holotapes** and play it to open the menu (`OnHolotapePlay` on Program tapes; menu runs on the quest after Pip-Boy closes).
+- Commands from favoritable **Aid** item **Eyebot Hauler Remote** (`000800`, SKK-style): ingestible applies magic effect `EH_ControlUseME` → `EH_ControlUseEffect` re-grants the remote and opens the command menu on the quest (short defer so Pip-Boy can close). Auto-granted by `EH_MainQuest`; re-grants on location change (SKK Fast Start).
 - First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
@@ -19,19 +19,19 @@ Replace with editor-placed `ObjectReference` markers in the plugin when you want
 
 ## Custom wait points
 
-- Holotape: **Mark wait point here** → places `EH_WaitMarker` at the player, stores up to **8** in quest arrays (`CustomWaitMarkers` / `CustomWaitLabels`).
+- Remote menu: **Mark wait point here** → places `EH_WaitMarker` at the player, stores up to **8** in quest arrays (`CustomWaitMarkers` / `CustomWaitLabels`).
 - **Send** → **Last marked wait point** uses the most recently added marker.
 
 To expose every marked point in the menu, add more `Message` menus or a small MCM later.
 
 ## Quest marker
 
-- Holotape: **Toggle hauler quest marker** → `SetObjectiveDisplayed(10, …)` on quest **EH_MainQuest**.
+- Remote menu: **Toggle hauler quest marker** → `SetObjectiveDisplayed(10, …)` on quest **EH_MainQuest**.
 - Wire objective **10** in the Creation Kit to target the hauler (alias or `Hauler` ref property). Hidden while traveling or when the hauler is disabled.
 
 ## Testing (skip intro)
 
-- Holotape (debug menu when **`EH_EnableDebugSpawn`** `000811` is missing or &gt; 0): **Spawn hauler here (skip intro)**.
+- Remote menu (debug when **`EH_EnableDebugSpawn`** `000811` is missing or &gt; 0): **Spawn hauler here (skip intro)**.
 - Sets **`EH_HaulerUnlocked`** (`000812`) and places the eyebot on the player (enabled, waiting).
 - Add both globals in CK; until then scripts default to debug menu on and unlocked.
 - Console: `set EH_EnableDebugSpawn to 0` to hide debug; intro quest sets **`EH_HaulerUnlocked`** to 0 until repair.
