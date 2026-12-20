@@ -5,3 +5,4 @@ ObjectReference Function PlaceAtMe(Form akFormToPlace, int aiCount=1, bool abFor
 Function Disable(bool abFadeOut=false) native
 Function Enable(bool abFadeIn=false) native
 bool Function IsDisabled() native
+Form Function GetWorldSpace() native

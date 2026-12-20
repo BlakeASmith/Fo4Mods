@@ -9,7 +9,7 @@ VirtualMachineAdapter:
       Object: 000014:Fallout4.esm
     - MutagenObjectType: ScriptObjectProperty
       Name: ControlRemote
-      Object: 000815:EyebotHauler.esp
+      Object: 000800:EyebotHauler.esp
     - MutagenObjectType: ScriptObjectProperty
       Name: EH_MainQuestRef
       Object: 000802:EyebotHauler.esp

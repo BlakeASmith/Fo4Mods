@@ -7,8 +7,9 @@ int Property EH_SendDiamondCity = 0 AutoReadOnly
 int Property EH_SendGoodneighbor = 1 AutoReadOnly
 int Property EH_MaxCustomWaits = 8 AutoReadOnly
 int Property EH_ObjectiveHaulerMarker = 10 AutoReadOnly
-int Property EH_FormControlRemote = 0x00000815 AutoReadOnly
-int Property EH_FormLegacyControlRemote = 0x00000800 AutoReadOnly
+int Property EH_FormControlRemote = 0x00000800 AutoReadOnly
+int Property EH_FormLegacyRemote815 = 0x00000815 AutoReadOnly
+int Property EH_FormLegacyHolotape816 = 0x00000816 AutoReadOnly
 int Property EH_FormEnableDebugSpawn = 0x00000811 AutoReadOnly
 int Property EH_FormHaulerUnlocked = 0x00000812 AutoReadOnly
 int Property EH_FormMsgRootDebug = 0x0000080F AutoReadOnly
@@ -32,56 +33,32 @@ Message Property MsgTravelBusy Auto
 Message Property MsgAddedLocation Auto
 Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
+Form Property ControlRemote Auto
 
 int Property BootPasses = 0 Auto hidden
-bool Property CommandMenuQueued = false Auto hidden
 bool Property PlayerEventsHooked = false Auto hidden
 int Property EH_MaxBootPasses = 45 AutoReadOnly
 
 Event OnInit()
     BootPasses = 0
-    RegisterPlayerEvents()
-    Startup()
-    RegisterForSingleUpdate(2.0)
-EndEvent
-
-Event OnUpdate()
-    if CommandMenuQueued
-        TryShowQueuedCommandMenu()
-        return
-    endif
-    RegisterPlayerEvents()
-    BootPasses += 1
     if !IsRunning()
         Start()
     endif
-    GrantControlHolotapeIfNeeded()
+    RegisterForSingleUpdate(1.0)
+EndEvent
+
+Event OnUpdate()
+    BootPasses += 1
+    EnsurePlayerEventHooks()
+    TryGrantControlRemote()
     if PlayerHasControlRemote()
         UnregisterForUpdate()
     elseif BootPasses < EH_MaxBootPasses
-        RegisterForSingleUpdate(2.0)
+        RegisterForSingleUpdate(1.0)
     else
-        RegisterForSingleUpdate(10.0)
+        RegisterForSingleUpdate(5.0)
     endif
 EndEvent
-
-Function EnqueueCommandMenu()
-    CommandMenuQueued = true
-    RegisterForSingleUpdate(0.3)
-EndFunction
-
-Function TryShowQueuedCommandMenu()
-    if !CommandMenuQueued
-        return
-    endif
-    if Utility.IsInMenuMode()
-        RegisterForSingleUpdate(0.2)
-        return
-    endif
-    CommandMenuQueued = false
-    Utility.WaitMenuMode(0.25)
-    ShowHolotapeCommandMenu()
-EndFunction
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
     BootPasses = 0
@@ -90,11 +67,11 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
         Start()
     endif
     RegisterPlayerEventsFromAlias(akSender)
-    GrantControlHolotapeToActor(akSender)
+    GrantControlRemoteToActor(akSender)
     RegisterForSingleUpdate(1.0)
 EndEvent
 
-Function RegisterPlayerEvents()
+Function EnsurePlayerEventHooks()
     RegisterPlayerEventsFromAlias(Game.GetPlayer())
 EndFunction
 
@@ -118,22 +95,29 @@ bool Function PlayerHasControlRemoteActor(Actor player)
     if !player
         return false
     endif
-    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
+    Form remote = ResolveControlRemoteForm()
     if remote && player.GetItemCount(remote, false) > 0
         return true
     endif
     return false
 EndFunction
 
-Function Startup()
-    EnsureRunningAndGrantRemote()
+Form Function ResolveControlRemoteForm()
+    if ControlRemote
+        return ControlRemote
+    endif
+    return Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
 EndFunction
 
-Function EnsureRunningAndGrantRemote()
-    if !IsRunning()
-        Start()
+Function EnsureGrantPolling()
+    if PlayerHasControlRemote()
+        return
     endif
-    GrantControlHolotapeIfNeeded()
+    RegisterForSingleUpdate(1.0)
+EndFunction
+
+Function TryGrantControlRemote()
+    GrantControlRemoteToActor(Game.GetPlayer())
 EndFunction
 
 Function EnsureRunningOnly()
@@ -143,35 +127,45 @@ Function EnsureRunningOnly()
 EndFunction
 
 Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
-    GrantControlHolotapeToActor(akSender)
+    GrantControlRemoteToActor(akSender)
 EndEvent
 
-Function GrantControlHolotapeIfNeeded()
-    GrantControlHolotapeToActor(Game.GetPlayer())
+Function GrantControlRemoteIfNeeded()
+    TryGrantControlRemote()
 EndFunction
 
-Function GrantControlHolotapeToActor(Actor player)
-    if CommandMenuQueued
-        return
-    endif
+Function GrantControlRemoteToActor(Actor player)
     if !player
         return
     endif
-    MigrateLegacyControlRemote(player)
-    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
-    if remote && player.GetItemCount(remote, false) == 0
+    if !EH_Util.IsPlayerReadyForGrant()
+        return
+    endif
+    Form remote = ResolveControlRemoteForm()
+    if !remote
+        return
+    endif
+    if player.GetItemCount(remote, false) == 0
         player.AddItem(remote, 1, true)
+    endif
+    if player.GetItemCount(remote, false) > 0
+        MigrateSupersededRemoteItems(player)
     endif
 EndFunction
 
-Function MigrateLegacyControlRemote(Actor player)
-    Form legacy = Game.GetFormFromFile(EH_FormLegacyControlRemote, "EyebotHauler.esp")
-    if !legacy
+Function MigrateSupersededRemoteItems(Actor player)
+    StripPlayerItemForm(player, EH_FormLegacyRemote815)
+    StripPlayerItemForm(player, EH_FormLegacyHolotape816)
+EndFunction
+
+Function StripPlayerItemForm(Actor player, int aiFormId)
+    Form item = Game.GetFormFromFile(aiFormId, "EyebotHauler.esp")
+    if !item
         return
     endif
-    int n = player.GetItemCount(legacy, false)
+    int n = player.GetItemCount(item, false)
     if n > 0
-        player.RemoveItem(legacy, n, true)
+        player.RemoveItem(item, n, true)
     endif
 EndFunction
 
@@ -303,7 +297,7 @@ Function DebugSpawnHaulerAtPlayer()
     HaulerState = EH_StateWaiting
     TravelDestination = None
     SetHaulerUnlocked(true)
-    GrantControlHolotapeIfNeeded()
+    GrantControlRemoteIfNeeded()
     Message spawned = Game.GetFormFromFile(EH_FormMsgDebugSpawned, "EyebotHauler.esp") as Message
     if spawned
         spawned.Show()

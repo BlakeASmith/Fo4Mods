@@ -1,5 +1,39 @@
 Scriptname EH_Util extends ScriptObject Hidden
 
+; New-game grant gate: vanilla mirror (MQ101 stage 0), vault exit, and SKK Fast Start.
+; References: SKK "New game quest and inventory problems" + SKK_ModelQuestScript (Commonwealth / MQ102).
+bool Function IsPlayerReadyForGrant() global
+    Actor player = Game.GetPlayer()
+    if !player
+        return false
+    endif
+    Quest mq101 = Game.GetFormFromFile(0x0001ED86, "Fallout4.esm") as Quest
+    Quest mq102 = Game.GetFormFromFile(0x0001CC2A, "Fallout4.esm") as Quest
+    Form commonwealth = Game.GetFormFromFile(0x0000003C, "Fallout4.esm")
+
+    if mq101 && mq101.IsCompleted()
+        return true
+    endif
+    if mq102
+        if mq102.GetCurrentStageID() >= 10
+            return true
+        endif
+        if mq102.IsStageDone(10)
+            return true
+        endif
+    endif
+    if commonwealth && player.GetWorldSpace() == commonwealth
+        return true
+    endif
+    if !mq101 || !mq101.IsRunning()
+        return true
+    endif
+    if mq101.GetCurrentStageID() > 0
+        return true
+    endif
+    return false
+EndFunction
+
 bool Function ShouldKeepInHauler(Form akItem, Actor akActor) global
     if !akItem
         return false
