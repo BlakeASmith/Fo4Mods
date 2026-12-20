@@ -5,6 +5,12 @@ VirtualMachineAdapter:
   - Name: EH_ControlUseEffect
     Properties:
     - MutagenObjectType: ScriptObjectProperty
+      Name: PlayerRef
+      Object: 000014:Fallout4.esm
+    - MutagenObjectType: ScriptObjectProperty
+      Name: ControlRemote
+      Object: 000800:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
       Name: EH_MainQuestRef
       Object: 000802:EyebotHauler.esp
     - MutagenObjectType: ScriptObjectProperty
