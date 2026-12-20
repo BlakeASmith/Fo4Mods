@@ -29,7 +29,7 @@ Function Bootstrap(Actor player)
     EH_MainQuest mq = GetOwningQuest() as EH_MainQuest
     if mq
         mq.EnsureRunningOnly()
-        mq.GrantControlHolotapeToActor(player)
+        mq.GrantControlRemoteToActor(player)
         mq.RegisterPlayerEventsFromAlias(player)
         return
     endif
@@ -43,7 +43,7 @@ Function Bootstrap(Actor player)
     mq = q as EH_MainQuest
     if mq
         mq.EnsureRunningOnly()
-        mq.GrantControlHolotapeToActor(player)
+        mq.GrantControlRemoteToActor(player)
         mq.RegisterPlayerEventsFromAlias(player)
     endif
 EndFunction

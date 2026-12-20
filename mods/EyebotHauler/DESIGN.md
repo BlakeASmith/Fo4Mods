@@ -4,8 +4,7 @@
 
 - The hauler does **not** follow the player. It **waits** at destinations.
 - Release zip ships `Data/Scripts/*.pex` (not under `Scripts/Source` or a `User` subfolder); plugin script names are un-namespaced (`EH_MainQuest`, etc.). See [CK Papyrus FAQs — compiled script location](https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?).
-- **Holotape** `EH_ControlHolotape` (`000816`) restored — **play** opens menu (known-good path). **Aid** `000815` remains for favorite/hotkey (Stimpak mesh, MGEF script). Legacy `000800` stripped on load.
-- Commands from favoritable **Aid** (`000815`) and/or holotape (`000816`): ingestible → MGEF `EH_ControlUseME` → `EH_ControlUseEffect` calls `Utility.WaitMenuMode`, `EH_MainQuest.ShowHolotapeCommandMenu`, then re-adds `000815`. **Reference:** PJRM2 `PJRM2_EffectManager.psc`. Auto-granted by `EH_MainQuest` after `MigrateLegacyControlRemote`.
+- Commands from favoritable **Aid** **Eyebot Hauler Remote** (`000800`): ingestible record shaped like [PJRM2_Item](https://github.com/rux616/Portable-Junk-Recycler-Mk-2/blob/main/spriggit/Portable%20Junk%20Recycler%20Mk%202.esp/Ingestibles/PJRM2_Item.yaml) (bounds, preview, model, `NoAutoCalc`) → MGEF `EH_ControlUseME` (archetype **Script**, `FireAndForget`, VMAD props per [PJRM2_Effect](https://github.com/rux616/Portable-Junk-Recycler-Mk-2/blob/main/spriggit/Portable%20Junk%20Recycler%20Mk%202.esp/MagicEffects/PJRM2_Effect.yaml)) → `EH_ControlUseEffect`: `While Utility.IsInMenuMode` (same as commit `13d8506` / repo before #29), then `EH_MainQuest.ShowHolotapeCommandMenu`, re-add `000800`. **Do not** call `Startup()` from the effect. Grant/migrate: `EH_MainQuest.GrantControlRemoteToActor` via player alias + `OnUpdate`; strips mistaken `815`/`816` from releases `0.2.15`–`0.2.18` and grants `000800`.
 - First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
@@ -42,15 +41,15 @@ Do these before more code changes; each answers a different layer.
 
 2. **Papyrus log (did the effect script run?)**  
    Enable `Papyrus.1=1` in Fallout4Custom.ini, load, use remote once.  
-   Look for `EH_ControlUseEffect` / `EnqueueCommandMenu` / `ShowHolotapeCommandMenu`.  
-   No lines → script MGEF likely not firing or PEX not loaded; re-grant may be `GrantControlHolotapeIfNeeded` only.
+   Look for `EH_ControlUseEffect` / `ShowHolotapeCommandMenu`.  
+   No lines → MGEF not firing or PEX not loaded; grant path is `GrantControlRemoteToActor` on alias/`OnUpdate`.
 
-3. **Stale favorite on legacy `000800`**  
-   On load the quest strips legacy `000800` and grants `000815`. Unfavorite old remote, favorite the new **Eyebot Hauler Remote** (`000815`), retry.
+3. **Stale favorite on `000815` / holotape `000816`**  
+   Those FormIDs were a bad split (#29/#32). `0.2.19` removes them from inventory and re-grants **`000800`**. Re-favorite **Eyebot Hauler Remote** (`000800`).
 
 Install tag **`EyebotHauler-pre-<mod.json version>`** from [Releases](https://github.com/BlakeASmith/Fo4Mods/releases) (enable Pre-releases). Confirm `mods/EyebotHauler/mod.json` **version** matches the tag you downloaded.
 
-**No remote on new game / after load:** confirm `EyebotHauler.esp` is enabled. Quest grants `000815` when the player exists (alias bootstrap + repeated `OnUpdate` until granted). Console: `startquest EH_MainQuest` then `player.additem 815 1` if still missing (load-order test).
+**No remote on new game / after load:** confirm `EyebotHauler.esp` is enabled. Quest grants `000800` when the player exists (alias bootstrap + `OnUpdate` until granted). Console: `startquest EH_MainQuest` then `player.additem 800 1` if still missing (load-order test).
 
 ## Testing (skip intro)
 
