@@ -129,12 +129,14 @@ function New-ConfigIniFromTemplate {
         [string]$TemplatePath,
         [string]$OutPath,
         [int]$LockpickCount,
-        [int]$PreWarMoneyCount
+        [int]$PreWarMoneyCount,
+        [int]$MultitoolGrant
     )
     $dir = Split-Path $OutPath -Parent
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
     $wLock = $false
     $wMoney = $false
+    $wTool = $false
     $outLines = foreach ($line in Get-Content $TemplatePath) {
         if ($line -match '^(?<pfx>\s*Lockpick\s*=\s*)\d+(?<sfx>\s*)$') {
             $wLock = $true
@@ -144,12 +146,17 @@ function New-ConfigIniFromTemplate {
             $wMoney = $true
             "{0}{1}{2}" -f $Matches.pfx, $PreWarMoneyCount, $Matches.sfx
         }
+        elseif ($line -match '^(?<pfx>\s*Multitool\s*=\s*)\d+(?<sfx>\s*)$') {
+            $wTool = $true
+            "{0}{1}{2}" -f $Matches.pfx, $MultitoolGrant, $Matches.sfx
+        }
         else {
             $line
         }
     }
     if (-not $wLock) { throw "Lockpick= line not found in $TemplatePath" }
     if (-not $wMoney) { throw "PreWarMoney= line not found in $TemplatePath" }
+    if (-not $wTool) { throw "Multitool= line not found in $TemplatePath" }
     Set-Content -Path $OutPath -Value $outLines -Encoding UTF8
 }
 
@@ -232,12 +239,15 @@ New-Item -ItemType Directory -Force -Path $dist, $scriptsOut | Out-Null
 $spriggit = Join-Path $RepoRoot '.tools\SpriggitCLI\Spriggit.CLI.exe'
 $lockpickForMain = 2
 $preWarMoneyForMain = 15
+$multitoolForMain = 1
 if ($modJson.configIni) {
     $iniPath = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'Lockpick' -Default '2'
     if ($parsed -match '^\d+$') { $lockpickForMain = [int]$parsed }
     $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'PreWarMoney' -Default '15'
     if ($parsed -match '^\d+$') { $preWarMoneyForMain = [int]$parsed }
+    $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'Multitool' -Default '1'
+    if ($parsed -match '^\d+$') { $multitoolForMain = [int]$parsed }
 }
 $generatorProject = $modJson.pluginGeneratorProject
 if ($generatorProject) {
@@ -246,6 +256,7 @@ if ($generatorProject) {
     if ($modJson.configIni) {
         $extra['lockpick'] = $lockpickForMain
         $extra['prewarmoney'] = $preWarMoneyForMain
+        $extra['multitool'] = $multitoolForMain
     }
     Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $pluginOut -ExtraArgs $extra
 }
@@ -280,7 +291,7 @@ Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\')
 if ($modJson.configIni -and $modJson.configIniDataPath) {
     $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
-        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain
+        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain -MultitoolGrant $multitoolForMain
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
 Write-Host "Built $zipPath"
@@ -306,7 +317,7 @@ if ($modJson.fomodArtifactZip) {
     Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
     Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\')
     if ($iniDataRel) {
-        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain
+        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain -MultitoolGrant $multitoolForMain
     }
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
@@ -322,10 +333,10 @@ if ($modJson.fomodArtifactZip) {
             $presetEspDir = Join-Path $dist "preset-$lp-$pm"
             New-Item -ItemType Directory -Force -Path $presetEspDir | Out-Null
             $presetEsp = Join-Path $presetEspDir $modJson.pluginFile
-            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm }
+            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm; multitool = $multitoolForMain }
             Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
             if ($iniDataRel) {
-                New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $lp -PreWarMoneyCount $pm
+                New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $lp -PreWarMoneyCount $pm -MultitoolGrant $multitoolForMain
             }
         }
     }
