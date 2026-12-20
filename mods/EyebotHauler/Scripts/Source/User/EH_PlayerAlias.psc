@@ -25,7 +25,9 @@ Function Bootstrap(Actor player)
     endif
     EH_MainQuest mq = GetOwningQuest() as EH_MainQuest
     if mq
-        mq.Startup()
+        mq.EnsureRunningOnly()
+        mq.GrantControlHolotapeToActor(player)
+        mq.RegisterPlayerEventsFromAlias(player)
         return
     endif
     Quest q = Game.GetFormFromFile(0x00000802, "EyebotHauler.esp") as Quest
@@ -37,6 +39,8 @@ Function Bootstrap(Actor player)
     endif
     mq = q as EH_MainQuest
     if mq
-        mq.Startup()
+        mq.EnsureRunningOnly()
+        mq.GrantControlHolotapeToActor(player)
+        mq.RegisterPlayerEventsFromAlias(player)
     endif
 EndFunction

@@ -49,6 +49,8 @@ Do these before more code changes; each answers a different layer.
 
 Install tag **`EyebotHauler-pre-<mod.json version>`** from [Releases](https://github.com/BlakeASmith/Fo4Mods/releases) (enable Pre-releases). Confirm `mods/EyebotHauler/mod.json` **version** matches the tag you downloaded.
 
+**No remote on new game / after load:** confirm `EyebotHauler.esp` is enabled. Quest grants `000815` when the player exists (alias bootstrap + repeated `OnUpdate` until granted). Console: `startquest EH_MainQuest` then `player.additem 815 1` if still missing (load-order test).
+
 ## Testing (skip intro)
 
 - Remote menu (debug when **`EH_EnableDebugSpawn`** `000811` is missing or &gt; 0): **Spawn hauler here (skip intro)**.
