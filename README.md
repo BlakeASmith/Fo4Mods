@@ -14,6 +14,7 @@ build/
   PluginGenerator/        # optional Mutagen C# for Eyebot Hauler plugin regeneration
 shared/
   papyrus/                # Institute flags + minimal compile stubs for CI
+  reference/              # shared modding refs (coords, FormIDs, screenshots)
 mods.json                 # mods included in CI matrix
 ```
 
