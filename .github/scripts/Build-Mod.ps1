@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)]
     [string]$ModId,
     [string]$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
@@ -124,26 +124,97 @@ function Invoke-PluginGenerator {
     if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed ($GeneratorProject)" }
 }
 
-function New-ConfigIniWithLockpick {
+function New-ConfigIniFromTemplate {
     param(
         [string]$TemplatePath,
         [string]$OutPath,
-        [int]$LockpickCount
+        [int]$LockpickCount,
+        [int]$PreWarMoneyCount
     )
     $dir = Split-Path $OutPath -Parent
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
-    $written = $false
+    $wLock = $false
+    $wMoney = $false
     $outLines = foreach ($line in Get-Content $TemplatePath) {
         if ($line -match '^(?<pfx>\s*Lockpick\s*=\s*)\d+(?<sfx>\s*)$') {
-            $written = $true
+            $wLock = $true
             "{0}{1}{2}" -f $Matches.pfx, $LockpickCount, $Matches.sfx
+        }
+        elseif ($line -match '^(?<pfx>\s*PreWarMoney\s*=\s*)\d+(?<sfx>\s*)$') {
+            $wMoney = $true
+            "{0}{1}{2}" -f $Matches.pfx, $PreWarMoneyCount, $Matches.sfx
         }
         else {
             $line
         }
     }
-    if (-not $written) { throw "Lockpick= line not found in $TemplatePath" }
+    if (-not $wLock) { throw "Lockpick= line not found in $TemplatePath" }
+    if (-not $wMoney) { throw "PreWarMoney= line not found in $TemplatePath" }
     Set-Content -Path $OutPath -Value $outLines -Encoding UTF8
+}
+
+function Write-StarterLockpicksFomodModuleConfig {
+    param(
+        [string]$OutPath,
+        [int[]]$LockpickCounts,
+        [int[]]$PreWarMoneyCounts
+    )
+    $lpPlugins = ($LockpickCounts | ForEach-Object {
+        $desc = switch ($_) { 2 { "$_ — default" } default { "$_" } }
+        "            <plugin name=`"$_`"><description>$desc</description></plugin>"
+    }) -join "`n"
+    $pmPlugins = ($PreWarMoneyCounts | ForEach-Object {
+        $desc = switch ($_) { 15 { "$_ — default (wallet)" } default { "$_" } }
+        "            <plugin name=`"$_`"><description>$desc</description></plugin>"
+    }) -join "`n"
+    $folders = foreach ($lp in $LockpickCounts) {
+        foreach ($pm in $PreWarMoneyCounts) {
+            @"
+        <folder source="presets\$lp-$pm" destination="" priority="2">
+          <condition>
+            <dependencies>
+              <dependency descriptor="BobbyPinCount" value="$lp"/>
+              <dependency descriptor="PreWarMoney" value="$pm"/>
+            </dependencies>
+          </condition>
+        </folder>
+"@
+        }
+    }
+    $folderBlock = $folders -join "`n"
+    $xml = @"
+<?xml version="1.0" encoding="UTF-8"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/ModOrganizer2/modorganizer-basic_installer/master/dtd/ModuleConfig3.0.xsd">
+  <moduleName>Starter Lockpicks</moduleName>
+  <installSteps order="Explicit">
+    <installStep name="Bobby pin count">
+      <optionalFileGroups order="Explicit">
+        <group name="BobbyPinCount" type="SelectExactlyOne">
+          <plugins order="Explicit">
+$lpPlugins
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Pre-War money">
+      <optionalFileGroups order="Explicit">
+        <group name="PreWarMoney" type="SelectExactlyOne">
+          <plugins order="Explicit">
+$pmPlugins
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Install">
+      <files>
+        <folder source="base" destination="" priority="1" />
+$folderBlock
+      </files>
+    </installStep>
+  </installSteps>
+</config>
+"@
+    Set-Content -Path $OutPath -Value $xml -Encoding UTF8
 }
 
 function Invoke-SpriggitDeserialize {
@@ -160,16 +231,22 @@ New-Item -ItemType Directory -Force -Path $dist, $scriptsOut | Out-Null
 
 $spriggit = Join-Path $RepoRoot '.tools\SpriggitCLI\Spriggit.CLI.exe'
 $lockpickForMain = 2
+$preWarMoneyForMain = 15
 if ($modJson.configIni) {
     $iniPath = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'Lockpick' -Default '2'
     if ($parsed -match '^\d+$') { $lockpickForMain = [int]$parsed }
+    $parsed = Get-IniKeyValue -Path $iniPath -Section 'Items' -Key 'PreWarMoney' -Default '15'
+    if ($parsed -match '^\d+$') { $preWarMoneyForMain = [int]$parsed }
 }
 $generatorProject = $modJson.pluginGeneratorProject
 if ($generatorProject) {
     $generatorProject = Join-Path $RepoRoot "mods\$ModId\$generatorProject"
     $extra = @{}
-    if ($modJson.configIni) { $extra['lockpick'] = $lockpickForMain }
+    if ($modJson.configIni) {
+        $extra['lockpick'] = $lockpickForMain
+        $extra['prewarmoney'] = $preWarMoneyForMain
+    }
     Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $pluginOut -ExtraArgs $extra
 }
 elseif ($modJson.spriggitInput) {
@@ -203,7 +280,7 @@ Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\')
 if ($modJson.configIni -and $modJson.configIniDataPath) {
     $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
-    New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain
+        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain
 }
 Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
 Write-Host "Built $zipPath"
@@ -215,6 +292,11 @@ if ($modJson.fomodArtifactZip) {
     $fomodStage = Join-Path $dist 'fomod-stage'
     if (Test-Path $fomodStage) { Remove-Item $fomodStage -Recurse -Force }
     Copy-Item $fomodSrc (Join-Path $fomodStage 'fomod') -Recurse -Force
+    $moneyPresets = @($modJson.fomodPreWarMoneyCounts)
+    if ($moneyPresets.Count -eq 0) { $moneyPresets = @(0, 15, 30, 60) }
+    if ($modJson.fomodPreWarMoneyCounts) {
+        Write-StarterLockpicksFomodModuleConfig -OutPath (Join-Path $fomodStage 'fomod\ModuleConfig.xml') -LockpickCounts @($modJson.fomodPresetCounts) -PreWarMoneyCounts $moneyPresets
+    }
     $iniDataRel = $modJson.configIniDataPath
     $iniDataDir = if ($iniDataRel) { Split-Path $iniDataRel -Parent } else { '' }
     $baseData = Join-Path $fomodStage 'base\Data'
@@ -224,22 +306,27 @@ if ($modJson.fomodArtifactZip) {
     Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
     Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\')
     if ($iniDataRel) {
-        New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain
+        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain
     }
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
-    foreach ($n in $presets) {
-        $presetRoot = Join-Path $fomodStage "presets\$n\Data"
-        if ($iniDataDir) {
-            New-Item -ItemType Directory -Force -Path (Join-Path $presetRoot $iniDataDir) | Out-Null
-        }
-        $presetEspDir = Join-Path $dist "preset-$n"
-        New-Item -ItemType Directory -Force -Path $presetEspDir | Out-Null
-        $presetEsp = Join-Path $presetEspDir $modJson.pluginFile
-        Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $n }
-        Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
-        if ($iniDataRel) {
-            New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $n
+    foreach ($lp in $presets) {
+        foreach ($pm in $moneyPresets) {
+            $presetRoot = Join-Path $fomodStage "presets\$lp-$pm\Data"
+            if ($iniDataDir) {
+                New-Item -ItemType Directory -Force -Path (Join-Path $presetRoot $iniDataDir) | Out-Null
+            }
+            else {
+                New-Item -ItemType Directory -Force -Path $presetRoot | Out-Null
+            }
+            $presetEspDir = Join-Path $dist "preset-$lp-$pm"
+            New-Item -ItemType Directory -Force -Path $presetEspDir | Out-Null
+            $presetEsp = Join-Path $presetEspDir $modJson.pluginFile
+            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm }
+            Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
+            if ($iniDataRel) {
+                New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $lp -PreWarMoneyCount $pm
+            }
         }
     }
     $fomodZip = Join-Path $dist $modJson.fomodArtifactZip
