@@ -110,7 +110,7 @@ jobs:
           TITLE="${MOD} ${VER} (prerelease)"
           NOTES="Automatic prerelease from commit ${GITHUB_SHA} on main.
 
-          Install: unzip into your Fallout 4 game folder so Data/ merges with your install.
+          Install: use Mod Organizer 2 or Vortex (FOMOD). StarterLockpicks.zip has Data/ at the archive root for managers that scan before the FOMOD wizard.
           Bump version in mods/${MOD}/mod.json for a new prerelease line.
           Push tag ${MOD}-v${VER} for a tagged GitHub release."
 

@@ -110,17 +110,49 @@ function Get-IniKeyValue {
     return $Default
 }
 
+function Get-BuiltPluginGeneratorExe {
+    param([string]$GeneratorProject)
+    $projectPath = (Resolve-Path $GeneratorProject).Path
+    if ($script:PluginGeneratorExeByProject.ContainsKey($projectPath)) {
+        return $script:PluginGeneratorExeByProject[$projectPath]
+    }
+    & dotnet build $projectPath -c Release --nologo -v:q *> $null
+    if ($LASTEXITCODE -ne 0) { throw "PluginGenerator build failed ($projectPath)" }
+    $projDir = Split-Path $projectPath -Parent
+    $projName = [IO.Path]::GetFileNameWithoutExtension($projectPath)
+    $tfm = 'net10.0'
+    foreach ($line in Get-Content $projectPath) {
+        if ($line -match '<TargetFramework>\s*(?<tfm>[^<]+)\s*</TargetFramework>') {
+            $tfm = $Matches.tfm.Trim()
+            break
+        }
+    }
+    $exePath = Join-Path $projDir "bin\Release\$tfm\$projName.exe"
+    if (-not (Test-Path $exePath)) { throw "PluginGenerator exe not found after build ($exePath)" }
+    $script:PluginGeneratorExeByProject[$projectPath] = $exePath
+    return $exePath
+}
+
+$script:PluginGeneratorExeByProject = @{}
+
 function Invoke-PluginGenerator {
     param(
         [string]$GeneratorProject,
         [string]$OutputPath,
-        [hashtable]$ExtraArgs = @{}
+        [hashtable]$ExtraArgs = @{},
+        [switch]$Quiet
     )
-    $genArgs = @('run', '--project', $GeneratorProject, '--', '--output', $OutputPath)
+    $exe = Get-BuiltPluginGeneratorExe -GeneratorProject $GeneratorProject
+    $genArgs = @('--output', $OutputPath)
     foreach ($key in $ExtraArgs.Keys) {
         $genArgs += @("--$key", "$($ExtraArgs[$key])")
     }
-    & dotnet @genArgs
+    if ($Quiet) {
+        & $exe @genArgs *> $null
+    }
+    else {
+        & $exe @genArgs
+    }
     if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed ($GeneratorProject)" }
 }
 
@@ -177,7 +209,7 @@ function Write-StarterLockpicksFomodModuleConfig {
     $folders = foreach ($lp in $LockpickCounts) {
         foreach ($pm in $PreWarMoneyCounts) {
             @"
-        <folder source="presets\$lp-$pm" destination="" priority="2">
+        <folder source="presets\$lp-$pm\Data" destination="Data" priority="2">
           <condition>
             <dependencies>
               <dependency descriptor="BobbyPinCount" value="$lp"/>
@@ -214,7 +246,7 @@ $pmPlugins
     </installStep>
     <installStep name="Install">
       <files>
-        <folder source="base" destination="" priority="1" />
+        <folder source="Data" destination="Data" priority="1" />
 $folderBlock
       </files>
     </installStep>
@@ -314,17 +346,19 @@ if ($buildFomod) {
     }
     $iniDataRel = $modJson.configIniDataPath
     $iniDataDir = if ($iniDataRel) { Split-Path $iniDataRel -Parent } else { '' }
-    $baseData = Join-Path $fomodStage 'base\Data'
-    $baseDirs = @(Join-Path $baseData 'Scripts')
-    if ($iniDataDir) { $baseDirs += Join-Path $baseData $iniDataDir }
-    New-Item -ItemType Directory -Force -Path $baseDirs | Out-Null
-    Copy-Item $pluginOut (Join-Path $baseData $modJson.pluginFile)
-    Copy-Item "$scriptsOut\*.pex" (Join-Path $baseData 'Scripts\')
+    $dataRoot = Join-Path $fomodStage 'Data'
+    $dataDirs = @(Join-Path $dataRoot 'Scripts')
+    if ($iniDataDir) { $dataDirs += Join-Path $dataRoot $iniDataDir }
+    New-Item -ItemType Directory -Force -Path $dataDirs | Out-Null
+    Copy-Item $pluginOut (Join-Path $dataRoot $modJson.pluginFile)
+    Copy-Item "$scriptsOut\*.pex" (Join-Path $dataRoot 'Scripts\')
     if ($iniDataRel) {
-        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $baseData $iniDataRel) -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain -MultitoolGrant $multitoolForMain
+        New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $dataRoot $iniDataRel) -LockpickCount $lockpickForMain -PreWarMoneyCount $preWarMoneyForMain -MultitoolGrant $multitoolForMain
     }
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
+    $presetTotal = $presets.Count * $moneyPresets.Count
+    Write-Host "StarterLockpicks FOMOD: $presetTotal preset ESP overlays ($($presets.Count) pin x $($moneyPresets.Count) money)"
     foreach ($lp in $presets) {
         foreach ($pm in $moneyPresets) {
             $presetRoot = Join-Path $fomodStage "presets\$lp-$pm\Data"
@@ -337,7 +371,7 @@ if ($buildFomod) {
             $presetEspDir = Join-Path $dist "preset-$lp-$pm"
             New-Item -ItemType Directory -Force -Path $presetEspDir | Out-Null
             $presetEsp = Join-Path $presetEspDir $modJson.pluginFile
-            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm; multitool = $multitoolForMain }
+            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm; multitool = $multitoolForMain } -Quiet
             Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
             if ($iniDataRel) {
                 New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $lp -PreWarMoneyCount $pm -MultitoolGrant $multitoolForMain

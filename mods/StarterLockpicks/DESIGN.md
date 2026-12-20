@@ -47,6 +47,7 @@ New `[Items]` keys must be documented here before implementation.
 
 - A **start-enabled quest** grants after MQ101 pre-war clears (`IsPlayerReadyForGrant`), not during mirror startup. Idempotency: quest `SL_DeliveryLocked` plus global `SL_DeliveryDone` (`0x805`) before `AddItem` (no quest stages — `SetStage` is latent and unsafe at startup).
 - Counts come from **`StarterLockpicks.ini`** at build time (synced into plugin globals) and from **FOMOD presets** for lockpicks / pre-War money.
+- Release **`StarterLockpicks.zip`** is a FOMOD with **`Data/` at the zip root** (not nested under `base/`) so MO2/Vortex recognize valid game content before install.
 
 ## Alternate starts and mid-save install
 
