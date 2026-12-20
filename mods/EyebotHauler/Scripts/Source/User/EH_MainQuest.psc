@@ -57,7 +57,6 @@ EndEvent
 
 Function EnqueueCommandMenu()
     CommandMenuQueued = true
-    DbgTrace("Remote: queue command menu")
     RegisterForSingleUpdate(0.3)
 EndFunction
 
@@ -71,7 +70,6 @@ Function TryShowQueuedCommandMenu()
     endif
     CommandMenuQueued = false
     Utility.WaitMenuMode(0.25)
-    DbgTrace("Remote: show command menu")
     ShowHolotapeCommandMenu()
 EndFunction
 
@@ -120,12 +118,6 @@ Function GrantControlHolotapeIfNeeded()
     Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
-    endif
-EndFunction
-
-Function DbgTrace(string asMsg)
-    if IsDebugMenuEnabled()
-        Debug.Notification(asMsg)
     endif
 EndFunction
 
