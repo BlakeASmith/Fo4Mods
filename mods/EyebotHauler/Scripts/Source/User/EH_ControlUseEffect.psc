@@ -1,27 +1,34 @@
 Scriptname EH_ControlUseEffect extends ActiveMagicEffect
-{ Aid use handler — patterned after rux616/Portable-Junk-Recycler-Mk-2 PJRM2_EffectManager. }
+{ PJRM2-style: messages + quest refs on MGEF script properties, Show() from OnEffectStart. }
 
-Form Property EH_FormRemote = None Auto hidden
+Quest Property EH_MainQuestRef Auto Mandatory
+Message Property MsgRoot Auto Mandatory
+Message Property MsgRootDebug Auto
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
     if !akTarget
         return
     endif
-    Form remote = EH_FormRemote
-    if !remote
-        remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
-    endif
-    EH_MainQuest mq = GetMainQuest()
+    Form remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
+    EH_MainQuest mq = EH_MainQuestRef as EH_MainQuest
     if !mq
-        if remote
-            akTarget.AddItem(remote, 1, true)
-        endif
-        return
+        mq = GetMainQuest()
     endif
-    While Utility.IsInMenuMode()
-        Utility.WaitMenuMode(0.1)
-    EndWhile
-    mq.ShowHolotapeCommandMenu()
+    if mq
+        mq.Startup()
+        While Utility.IsInMenuMode()
+            Utility.WaitMenuMode(0.1)
+        EndWhile
+        Utility.Wait(0.25)
+        Message root = MsgRoot
+        if mq.IsDebugMenuEnabled() && MsgRootDebug
+            root = MsgRootDebug
+        endif
+        if root
+            int choice = root.Show()
+            mq.ApplyRootMenuChoice(choice, mq.IsDebugMenuEnabled())
+        endif
+    endif
     if remote
         akTarget.AddItem(remote, 1, true)
     endif

@@ -3,6 +3,28 @@ EditorID: EH_MainQuest
 VirtualMachineAdapter:
   Scripts:
   - Name: EH_MainQuest
+    Properties:
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgRoot
+      Object: 00080A:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgRootDebug
+      Object: 00080F:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgSendTo
+      Object: 00080B:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgTravelBusy
+      Object: 00080C:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgAddedLocation
+      Object: 00080D:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgNoHauler
+      Object: 000806:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: MsgDropStarted
+      Object: 000804:EyebotHauler.esp
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler

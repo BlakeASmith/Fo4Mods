@@ -23,6 +23,9 @@ ObjectReference[] Property CustomWaitMarkers Auto
 string[] Property CustomWaitLabels Auto
 
 Activator Property WaitMarkerBase Auto
+Message Property MsgRoot Auto
+Message Property MsgRootDebug Auto
+Message Property MsgSendTo Auto
 Message Property MsgTravelBusy Auto
 Message Property MsgAddedLocation Auto
 Message Property MsgNoHauler Auto
@@ -83,18 +86,29 @@ Function GrantControlHolotapeIfNeeded()
 EndFunction
 
 Function ShowHolotapeCommandMenu()
+    bool debugMenu = IsDebugMenuEnabled()
     Message root = None
-    if IsDebugMenuEnabled()
-        root = Game.GetFormFromFile(0x0000080F, "EyebotHauler.esp") as Message
+    if debugMenu && MsgRootDebug
+        root = MsgRootDebug
+    endif
+    if !root && MsgRoot
+        root = MsgRoot
     endif
     if !root
-        root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+        if debugMenu
+            root = Game.GetFormFromFile(0x0000080F, "EyebotHauler.esp") as Message
+        endif
+        if !root
+            root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+        endif
     endif
     if !root
         return
     endif
-    bool debugMenu = IsDebugMenuEnabled()
-    int choice = root.Show()
+    ApplyRootMenuChoice(root.Show(), debugMenu)
+EndFunction
+
+Function ApplyRootMenuChoice(int choice, bool debugMenu)
     if debugMenu
         if choice == 4
             DebugSpawnHaulerAtPlayer()
@@ -121,7 +135,10 @@ Function ShowHolotapeSendMenu()
         ShowTravelBusy()
         return
     endif
-    Message send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
+    Message send = MsgSendTo
+    if !send
+        send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
+    endif
     if !send
         return
     endif
@@ -159,7 +176,7 @@ EndFunction
 bool Function IsDebugMenuEnabled()
     GlobalVariable flag = Game.GetFormFromFile(EH_FormEnableDebugSpawn, "EyebotHauler.esp") as GlobalVariable
     if !flag
-        return true
+        return false
     endif
     return flag.GetValue() > 0.0
 EndFunction
