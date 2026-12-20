@@ -44,7 +44,7 @@ Placed world reference for loose 10mm rounds (not a container).
 
 | From | ΔX | ΔY | ΔZ |
 |------|-----|-----|-----|
-| [Vault 111 crate A](vault111-exterior-crates.md) (`0006A526`) | -48.4 | +2578.5 | -200.6 |
+| [Vault 111 crate A](vault111-exterior-crates.md) (`0008A528`) | -48.4 | +2578.5 | -200.6 |
 | [Vault 111 crate B](vault111-exterior-crates.md) (`0008A529`) | +23.5 | +2508.0 | -209.0 |
 | [Wilderness desk fan](wilderness-desk-fan.md) (`000A2CC8`) | -8824.3 | -119.6 | +3.0 |
 

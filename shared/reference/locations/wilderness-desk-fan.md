@@ -38,7 +38,7 @@ Vanilla office desk fan placed in a wilderness exterior cell.
 
 ## Relative to Vault 111 exterior crates
 
-Approximate vector from [crate A](vault111-exterior-crates.md) (ref `0006A526`): ΔX +8776, ΔY +2698, ΔZ -203.6 (~9180 units straight-line in XY — different area, same worldspace).
+Approximate vector from [crate A](vault111-exterior-crates.md) (ref `0008A528`): ΔX +8776, ΔY +2698, ΔZ -203.6 (~9180 units straight-line in XY — different area, same worldspace).
 
 ## Modding notes
 

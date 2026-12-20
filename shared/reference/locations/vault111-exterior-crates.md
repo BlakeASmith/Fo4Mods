@@ -36,7 +36,7 @@ Loot is driven by the container/leveled list on the base form; change default co
 
 | Field | Value |
 |-------|--------|
-| Ref FormID | `0006A526` |
+| Ref FormID | `0008A528` |
 | Memory address *(session)* | `0x000000002C5B9440` |
 
 ### Position (worldspace)
@@ -93,6 +93,6 @@ Use when placing new refs near these crates or mirroring spacing.
 
 ## Modding notes
 
-- Target **ref FormIDs** `0006A526` / `0008A529` for cell-specific overrides (disable, move, swap base, attach script).
+- Target **ref FormIDs** `0008A528` / `0008A529` for cell-specific overrides (disable, move, swap base, attach script).
 - Target **`Loot_Prewar_WoodCrate` (`000655D6`)** only if changing all instances of this crate type.
-- Papyrus lookup example: `Game.GetFormFromFile(0x0006A526, "Fallout4.esm") as ObjectReference` *(verify ref still resolves after load-order patches)*.
+- Papyrus lookup example: `Game.GetFormFromFile(0x0008A528, "Fallout4.esm") as ObjectReference` *(verify ref still resolves after load-order patches)*.
