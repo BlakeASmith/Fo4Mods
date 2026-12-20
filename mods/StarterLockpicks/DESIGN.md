@@ -30,7 +30,7 @@ Items must pass **all** of:
 ## Army Multitool (`SL_Multitool`)
 
 - **Base:** Switchblade template (`Fallout4.esm`) for model and animations.
-- **Combat:** 7 base damage, fast — below switchblade (8) and club-tier weapons (11).
+- **Combat:** switchblade-tier (template stats); custom damage/speed later via object-template overrides once generator can load masters in CI.
 - **Grant:** `[Items] Multitool=1` (or `0` off) → global `SL_MultitoolGrant` → one weapon at new-game delivery.
 - **Scrap:** inherits switchblade workbench breakdown (knife-tier). Custom multitool component mix still TBD in generator once we wire Destructible without a master esm in CI.
 
@@ -45,7 +45,7 @@ New `[Items]` keys must be documented here before implementation.
 
 ## How delivery works today (implementation)
 
-- A **start-enabled quest** runs once per save and calls `AddItem` (see `SL_MainQuest.psc` / `SL_Util.psc`). Idempotency uses plugin global `SL_DeliveryDone` (`0x805`), not quest script properties.
+- A **start-enabled quest** runs once per save and calls `AddItem` (see `SL_MainQuest.psc` / `SL_Util.psc`). Idempotency: quest stage **10** set before `AddItem`, plus global `SL_DeliveryDone` (`0x805`).
 - Counts come from **`StarterLockpicks.ini`** at build time (synced into plugin globals) and from **FOMOD presets** for lockpicks / pre-War money.
 
 ## Alternate starts and mid-save install

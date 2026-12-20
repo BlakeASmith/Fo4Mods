@@ -2,8 +2,7 @@ Scriptname SL_MainQuest extends Quest
 
 Event OnInit()
     RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
-    RegisterForSingleUpdate(1.0)
-    TryDeliver()
+    RegisterForSingleUpdate(2.0)
 EndEvent
 
 Event OnUpdate()
@@ -15,6 +14,9 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 EndEvent
 
 Function TryDeliver()
+    if GetStage() == 10
+        return
+    endif
     if SL_Util.IsDeliveryDone()
         return
     endif
@@ -22,6 +24,7 @@ Function TryDeliver()
     if !player
         return
     endif
-    SL_Util.DeliverConfiguredItems(player)
+    SetStage(10)
     SL_Util.MarkDeliveryDone()
+    SL_Util.DeliverConfiguredItems(player)
 EndFunction

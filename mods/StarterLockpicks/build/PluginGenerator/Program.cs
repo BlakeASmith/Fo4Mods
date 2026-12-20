@@ -41,6 +41,7 @@ quest.VirtualMachineAdapter = new QuestAdapter
 {
     Scripts = { new ScriptEntry { Name = "SL_MainQuest" } }
 };
+quest.Stages.Add(new QuestStage { Index = 10 });
 
 AddMultitoolWeapon(mod, master);
 
@@ -62,9 +63,6 @@ static void AddMultitoolWeapon(Fallout4Mod mod, ModKey master)
     weapon.Name = "Army Multitool";
     weapon.Description = "Fold-out blade and drivers from Nate's bug-out bag.";
     weapon.Template.SetTo(V(master, 0x000FDC81));
-    weapon.BaseDamage = 7;
-    weapon.MeleeSpeed = Weapon.MeleeSpeeds.Fast;
-    weapon.AnimationType = Weapon.AnimationTypes.OneHandDagger;
     weapon.Value = 28;
     weapon.Weight = 1.1f;
     weapon.MajorFlags &= ~Weapon.MajorFlag.NonPlayable;
