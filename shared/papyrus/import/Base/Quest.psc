@@ -8,6 +8,7 @@ Function CancelTimerGameTime(int aiTimerID=0) native
 Function RegisterForRemoteEvent(ObjectReference akSender, string asEventName) native
 Function Start() native
 bool Function IsRunning() native
+bool Function IsCompleted() native
 Function SetObjectiveDisplayed(int aiObjective, bool abDisplayed) native
 Function RegisterForSingleUpdate(float afInterval) native
 Function UnregisterForUpdate() native
