@@ -41,8 +41,6 @@ quest.VirtualMachineAdapter = new QuestAdapter
 {
     Scripts = { new ScriptEntry { Name = "SL_MainQuest" } }
 };
-quest.Stages.Add(new QuestStage { Index = 10 });
-
 AddMultitoolWeapon(mod, master);
 
 var multitoolGlobal = mod.Globals.AddNewFloat("SL_MultitoolGrant");
