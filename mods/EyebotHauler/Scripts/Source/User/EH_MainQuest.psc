@@ -33,6 +33,7 @@ Message Property MsgTravelBusy Auto
 Message Property MsgAddedLocation Auto
 Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
+Form Property ControlRemote Auto
 
 int Property BootPasses = 0 Auto hidden
 bool Property PlayerEventsHooked = false Auto hidden
@@ -40,24 +41,22 @@ int Property EH_MaxBootPasses = 45 AutoReadOnly
 
 Event OnInit()
     BootPasses = 0
-    RegisterPlayerEvents()
-    Startup()
-    RegisterForSingleUpdate(2.0)
-EndEvent
-
-Event OnUpdate()
-    RegisterPlayerEvents()
-    BootPasses += 1
     if !IsRunning()
         Start()
     endif
-    GrantControlRemoteIfNeeded()
+    RegisterForSingleUpdate(1.0)
+EndEvent
+
+Event OnUpdate()
+    BootPasses += 1
+    EnsurePlayerEventHooks()
+    TryGrantControlRemote()
     if PlayerHasControlRemote()
         UnregisterForUpdate()
     elseif BootPasses < EH_MaxBootPasses
-        RegisterForSingleUpdate(2.0)
+        RegisterForSingleUpdate(1.0)
     else
-        RegisterForSingleUpdate(10.0)
+        RegisterForSingleUpdate(5.0)
     endif
 EndEvent
 
@@ -72,7 +71,7 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
     RegisterForSingleUpdate(1.0)
 EndEvent
 
-Function RegisterPlayerEvents()
+Function EnsurePlayerEventHooks()
     RegisterPlayerEventsFromAlias(Game.GetPlayer())
 EndFunction
 
@@ -96,22 +95,29 @@ bool Function PlayerHasControlRemoteActor(Actor player)
     if !player
         return false
     endif
-    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
+    Form remote = ResolveControlRemoteForm()
     if remote && player.GetItemCount(remote, false) > 0
         return true
     endif
     return false
 EndFunction
 
-Function Startup()
-    EnsureRunningAndGrantRemote()
+Form Function ResolveControlRemoteForm()
+    if ControlRemote
+        return ControlRemote
+    endif
+    return Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
 EndFunction
 
-Function EnsureRunningAndGrantRemote()
-    if !IsRunning()
-        Start()
+Function EnsureGrantPolling()
+    if PlayerHasControlRemote()
+        return
     endif
-    GrantControlRemoteIfNeeded()
+    RegisterForSingleUpdate(1.0)
+EndFunction
+
+Function TryGrantControlRemote()
+    GrantControlRemoteToActor(Game.GetPlayer())
 EndFunction
 
 Function EnsureRunningOnly()
@@ -125,17 +131,25 @@ Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLo
 EndEvent
 
 Function GrantControlRemoteIfNeeded()
-    GrantControlRemoteToActor(Game.GetPlayer())
+    TryGrantControlRemote()
 EndFunction
 
 Function GrantControlRemoteToActor(Actor player)
     if !player
         return
     endif
-    MigrateSupersededRemoteItems(player)
-    Form remote = Game.GetFormFromFile(EH_FormControlRemote, "EyebotHauler.esp")
-    if remote && player.GetItemCount(remote, false) == 0
+    if !EH_Util.IsPlayerReadyForGrant()
+        return
+    endif
+    Form remote = ResolveControlRemoteForm()
+    if !remote
+        return
+    endif
+    if player.GetItemCount(remote, false) == 0
         player.AddItem(remote, 1, true)
+    endif
+    if player.GetItemCount(remote, false) > 0
+        MigrateSupersededRemoteItems(player)
     endif
 EndFunction
 

@@ -1,5 +1,17 @@
 Scriptname EH_Util extends ScriptObject Hidden
 
+; Same gate as StarterLockpicks SL_Util — do not AddItem during MQ101 pre-war mirror (player ref exists but delivery fails).
+bool Function IsPlayerReadyForGrant() global
+    if !Game.GetPlayer()
+        return false
+    endif
+    Quest mq101 = Game.GetFormFromFile(0x0001ED86, "Fallout4.esm") as Quest
+    if !mq101 || !mq101.IsRunning()
+        return true
+    endif
+    return mq101.GetCurrentStageID() > 0
+EndFunction
+
 bool Function ShouldKeepInHauler(Form akItem, Actor akActor) global
     if !akItem
         return false

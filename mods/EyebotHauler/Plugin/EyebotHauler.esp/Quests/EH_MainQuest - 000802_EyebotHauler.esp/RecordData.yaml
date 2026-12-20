@@ -25,6 +25,9 @@ VirtualMachineAdapter:
     - MutagenObjectType: ScriptObjectProperty
       Name: MsgDropStarted
       Object: 000804:EyebotHauler.esp
+    - MutagenObjectType: ScriptObjectProperty
+      Name: ControlRemote
+      Object: 000800:EyebotHauler.esp
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler
