@@ -7,12 +7,6 @@ Quest Property EH_MainQuestRef Auto Mandatory
 Message Property MsgRoot Auto Mandatory
 Message Property MsgRootDebug Auto
 
-EH_MainQuest Property CachedMainQuest Auto hidden
-
-Event OnInit()
-    CachedMainQuest = EH_MainQuestRef as EH_MainQuest
-EndEvent
-
 Event OnEffectStart(Actor akTarget, Actor akCaster)
     Actor player = PlayerRef
     if !player && akTarget
@@ -22,10 +16,7 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
         return
     endif
 
-    EH_MainQuest mq = CachedMainQuest
-    if !mq
-        mq = EH_MainQuestRef as EH_MainQuest
-    endif
+    EH_MainQuest mq = EH_MainQuestRef as EH_MainQuest
     if !mq
         mq = GetMainQuest()
     endif
