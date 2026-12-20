@@ -1,0 +1,15 @@
+FormKey: 000814:EyebotHauler.esp
+EditorID: EH_ControlUseME
+VirtualMachineAdapter:
+  Scripts:
+  - Name: EH_ControlUseEffect
+Name:
+  TargetLanguage: English
+  Value: Eyebot Hauler Remote Use
+Flags:
+- NoDuration
+- NoDeathDispel
+CastType: ConstantEffect
+TargetType: Self
+Archetype:
+  MutagenObjectType: MagicEffectArchetype
