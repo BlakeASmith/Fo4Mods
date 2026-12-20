@@ -1,6 +1,6 @@
 {
   "id": "StarterLockpicks",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "name": "Starter Lockpicks",
   "pluginFile": "StarterLockpicks.esp",
   "pluginGeneratorProject": "build/PluginGenerator/StarterLockpicksGenerator.csproj",
