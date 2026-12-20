@@ -4,7 +4,7 @@
 
 - The hauler does **not** follow the player. It **waits** at destinations.
 - Release zip ships `Data/Scripts/*.pex` (not under `Scripts/Source` or a `User` subfolder); plugin script names are un-namespaced (`EH_MainQuest`, etc.). See [CK Papyrus FAQs — compiled script location](https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?).
-- Commands come from holotape **Eyebot Hauler Control** (auto-granted when `EH_MainQuest` runs — **Start Game Enabled**). Re-grants on location change (helps SKK Fast Start). Use **Inventory → Holotapes** and play it to open the menu.
+- Commands come from holotape **Eyebot Hauler Control** (auto-granted when `EH_MainQuest` runs — **Start Game Enabled**). Re-grants on location change (helps SKK Fast Start). Use **Inventory → Holotapes** and play it to open the menu (`OnHolotapePlay` on Program tapes; menu runs on the quest after Pip-Boy closes).
 - First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
