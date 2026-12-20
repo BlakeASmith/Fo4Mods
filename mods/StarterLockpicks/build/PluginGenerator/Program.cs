@@ -64,24 +64,6 @@ static void AddMultitoolWeapon(Fallout4Mod mod, ModKey master)
     weapon.AnimationType = Weapon.AnimationTypes.OneHandDagger;
     weapon.Value = 28;
     weapon.Weight = 1.1f;
-    weapon.Destructible = new Destructible
-    {
-        Data = new DestructibleData { Health = 100, DestructibleFlags = Destructible.DestructibleFlag.None },
-        Stages = new Noggog.ExtendedList<DestructibleStage>
-        {
-            new DestructibleStage
-            {
-                Data = new DestructibleStageData { HealthPercent = 100, Flags = DestructibleStage.Flag.None },
-                Items = new Noggog.ExtendedList<DestructibleObjectComponent>
-                {
-                    new DestructibleObjectComponent { Component = V(master, 0x000731A4), Count = 2 },
-                    new DestructibleObjectComponent { Component = V(master, 0x00069081), Count = 2 },
-                    new DestructibleObjectComponent { Component = V(master, 0x0006907E), Count = 1 },
-                    new DestructibleObjectComponent { Component = V(master, 0x0006907A), Count = 1 },
-                },
-            },
-        },
-    };
 }
 
 static string? ArgsIndex(string flag)
