@@ -114,13 +114,19 @@ function Invoke-PluginGenerator {
     param(
         [string]$GeneratorProject,
         [string]$OutputPath,
-        [hashtable]$ExtraArgs = @{}
+        [hashtable]$ExtraArgs = @{},
+        [switch]$Quiet
     )
     $genArgs = @('run', '--project', $GeneratorProject, '--', '--output', $OutputPath)
     foreach ($key in $ExtraArgs.Keys) {
         $genArgs += @("--$key", "$($ExtraArgs[$key])")
     }
-    & dotnet @genArgs
+    if ($Quiet) {
+        & dotnet @genArgs *> $null
+    }
+    else {
+        & dotnet @genArgs
+    }
     if ($LASTEXITCODE -ne 0) { throw "PluginGenerator failed ($GeneratorProject)" }
 }
 
@@ -325,6 +331,8 @@ if ($buildFomod) {
     }
     $presets = @($modJson.fomodPresetCounts)
     if ($presets.Count -eq 0) { $presets = @($lockpickForMain) }
+    $presetTotal = $presets.Count * $moneyPresets.Count
+    Write-Host "StarterLockpicks FOMOD: generating $presetTotal preset ESPs ($($presets.Count) pin x $($moneyPresets.Count) money); multitool=$multitoolForMain from repo ini"
     foreach ($lp in $presets) {
         foreach ($pm in $moneyPresets) {
             $presetRoot = Join-Path $fomodStage "presets\$lp-$pm\Data"
@@ -337,7 +345,7 @@ if ($buildFomod) {
             $presetEspDir = Join-Path $dist "preset-$lp-$pm"
             New-Item -ItemType Directory -Force -Path $presetEspDir | Out-Null
             $presetEsp = Join-Path $presetEspDir $modJson.pluginFile
-            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm; multitool = $multitoolForMain }
+            Invoke-PluginGenerator -GeneratorProject $generatorProject -OutputPath $presetEsp -ExtraArgs @{ lockpick = $lp; prewarmoney = $pm; multitool = $multitoolForMain } -Quiet
             Copy-Item $presetEsp (Join-Path $presetRoot $modJson.pluginFile)
             if ($iniDataRel) {
                 New-ConfigIniFromTemplate -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $lp -PreWarMoneyCount $pm -MultitoolGrant $multitoolForMain
