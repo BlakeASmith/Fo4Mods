@@ -1,7 +1,6 @@
 using Mutagen.Bethesda;
 using Mutagen.Bethesda.Fallout4;
 using Mutagen.Bethesda.Plugins;
-using Noggog;
 
 var outputArg = ArgsIndex("--output");
 if (outputArg == null)
@@ -23,8 +22,7 @@ raw = ArgsIndex("--multitool");
 if (raw != null && int.TryParse(raw, out var mt) && mt >= 0)
     multitoolGrant = mt > 0 ? 1 : 0;
 
-var modKey = ModKey.FromFileName("StarterLockpicks.esp");
-var mod = new Fallout4Mod(modKey, Fallout4Release.Fallout4);
+var mod = new Fallout4Mod(ModKey.FromFileName("StarterLockpicks.esp"), Fallout4Release.Fallout4);
 mod.ModHeader.Author = "Fo4Mods";
 mod.ModHeader.Description = "Configurable starter personal effects at new-game start.";
 
@@ -44,7 +42,7 @@ quest.VirtualMachineAdapter = new QuestAdapter
     Scripts = { new ScriptEntry { Name = "SL_MainQuest" } }
 };
 
-AddMultitoolWeapon(mod, modKey, master);
+AddMultitoolWeapon(mod, master);
 
 var multitoolGlobal = mod.Globals.AddNewFloat("SL_MultitoolGrant");
 multitoolGlobal.Data = multitoolGrant;
@@ -52,34 +50,38 @@ multitoolGlobal.Data = multitoolGrant;
 mod.WriteToBinary(outputPath);
 Console.WriteLine($"Wrote {outputPath} (lockpick={lockpickCount}, preWarMoney={preWarMoneyCount}, multitool={multitoolGrant})");
 
-static void AddMultitoolWeapon(Fallout4Mod mod, ModKey modKey, ModKey master)
+static void AddMultitoolWeapon(Fallout4Mod mod, ModKey master)
 {
     static FormKey V(ModKey m, uint id) => new(m, id);
 
-    const uint switchbladeId = 0x000FDC81;
-    var weapon = new Weapon(new FormKey(modKey, 0x803))
+    // Record order: quest -> 0802, weapon -> 0803 (matches SL_Util form lookup).
+    var weapon = mod.Weapons.AddNew("SL_Multitool");
+    weapon.Name = "Army Multitool";
+    weapon.Description = "Fold-out blade and drivers from Nate's bug-out bag.";
+    weapon.Template.SetTo(V(master, 0x000FDC81));
+    weapon.BaseDamage = 7;
+    weapon.MeleeSpeed = Weapon.MeleeSpeeds.Fast;
+    weapon.AnimationType = Weapon.AnimationTypes.OneHandDagger;
+    weapon.Value = 28;
+    weapon.Weight = 1.1f;
+    weapon.Destructible = new Destructible
     {
-        EditorID = "SL_Multitool",
-        Name = "Army Multitool",
-        Description = "Fold-out blade and drivers from Nate's bug-out bag. Weaker than a proper fighting knife.",
-        BaseDamage = 7,
-        MeleeSpeed = Weapon.MeleeSpeeds.Fast,
-        AnimationType = Weapon.AnimationTypes.OneHandDagger,
-        Value = 28,
-        Weight = 1.1f,
-        Destructible = new Destructible
+        Data = new DestructibleData { Health = 100, DestructibleFlags = Destructible.DestructibleFlag.None },
+        Stages = new Noggog.ExtendedList<DestructibleStage>
         {
-            Components = new ExtendedList<ComponentItem>
+            new DestructibleStage
             {
-                new ComponentItem { Component = V(master, 0x000731A4), Count = 2 },
-                new ComponentItem { Component = V(master, 0x00069081), Count = 2 },
-                new ComponentItem { Component = V(master, 0x0006907E), Count = 1 },
-                new ComponentItem { Component = V(master, 0x0006907A), Count = 1 },
+                Data = new DestructibleStageData { HealthPercent = 100, Flags = DestructibleStage.Flag.None },
+                Items = new Noggog.ExtendedList<DestructibleObjectComponent>
+                {
+                    new DestructibleObjectComponent { Component = V(master, 0x000731A4), Count = 2 },
+                    new DestructibleObjectComponent { Component = V(master, 0x00069081), Count = 2 },
+                    new DestructibleObjectComponent { Component = V(master, 0x0006907E), Count = 1 },
+                    new DestructibleObjectComponent { Component = V(master, 0x0006907A), Count = 1 },
+                },
             },
         },
     };
-    weapon.Template.SetTo(V(master, switchbladeId));
-    mod.Weapons.Add(weapon);
 }
 
 static string? ArgsIndex(string flag)
