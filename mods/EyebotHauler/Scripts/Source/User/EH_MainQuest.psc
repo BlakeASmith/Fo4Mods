@@ -29,6 +29,7 @@ Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
 
 int Property BootPasses = 0 Auto hidden
+bool Property HolotapeMenuPending = false Auto hidden
 
 Event OnInit()
     BootPasses = 0
@@ -38,6 +39,14 @@ Event OnInit()
 EndEvent
 
 Event OnUpdate()
+    if HolotapeMenuPending
+        HolotapeMenuPending = false
+        ShowHolotapeCommandMenu()
+        if BootPasses < 8
+            RegisterForSingleUpdate(2.0)
+        endif
+        return
+    endif
     BootPasses += 1
     Startup()
     if BootPasses < 8
@@ -79,6 +88,67 @@ Function GrantControlHolotapeIfNeeded()
     Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
+    endif
+EndFunction
+
+Function OpenHolotapeCommandMenu()
+    HolotapeMenuPending = true
+    RegisterForSingleUpdate(0.25)
+EndFunction
+
+Function ShowHolotapeCommandMenu()
+    Message root = None
+    if IsDebugMenuEnabled()
+        root = Game.GetFormFromFile(0x0000080F, "EyebotHauler.esp") as Message
+    endif
+    if !root
+        root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+    endif
+    if !root
+        return
+    endif
+    bool debugMenu = IsDebugMenuEnabled()
+    int choice = root.Show()
+    if debugMenu
+        if choice == 4
+            DebugSpawnHaulerAtPlayer()
+            return
+        elseif choice == 5
+            return
+        endif
+    elseif choice == 4
+        return
+    endif
+    if choice == 0
+        ShowHolotapeSendMenu()
+    elseif choice == 1
+        AddWaitLocationAtPlayer()
+    elseif choice == 2
+        ToggleQuestMarker()
+    elseif choice == 3
+        RequestWorkshopDrop()
+    endif
+EndFunction
+
+Function ShowHolotapeSendMenu()
+    if IsTraveling()
+        ShowTravelBusy()
+        return
+    endif
+    Message send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
+    if !send
+        return
+    endif
+    int choice = send.Show()
+    if choice == 0
+        SendToBuiltIn(EH_SendDiamondCity)
+    elseif choice == 1
+        SendToBuiltIn(EH_SendGoodneighbor)
+    elseif choice == 2
+        int last = CustomWaitMarkers.Length - 1
+        if last >= 0
+            SendToCustom(last)
+        endif
     endif
 EndFunction
 
