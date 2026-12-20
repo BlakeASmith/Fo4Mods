@@ -21,6 +21,8 @@ controlMgef.Name = "Eyebot Hauler Remote Use";
 controlMgef.Flags = MagicEffect.Flag.NoDeathDispel | MagicEffect.Flag.NoDuration;
 controlMgef.CastType = CastType.ConstantEffect;
 controlMgef.TargetType = TargetType.Self;
+if (controlMgef.Archetype is MagicEffectArchetype controlArch)
+    controlArch.Type = MagicEffectArchetype.Type.Script;
 controlMgef.VirtualMachineAdapter = new VirtualMachineAdapter
 {
     Scripts = { new ScriptEntry { Name = "EH_ControlUseEffect" } }
