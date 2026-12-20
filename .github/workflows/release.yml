@@ -80,7 +80,7 @@ jobs:
             Install: unzip into your Fallout 4 game folder so `Data/` merges with your install.
 
             Mod **${{ needs.resolve.outputs.mod }}** — built from commit `${{ github.sha }}`.
-            When both are listed, use the plain zip for manual install or the FOMOD zip with Mod Organizer / Vortex.
+            **Starter Lockpicks** zips are FOMOD packages for MO2/Vortex. **Eyebot Hauler** zips merge `Data/` manually.
           files: |
             dist/*.zip
           draft: false

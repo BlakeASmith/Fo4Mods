@@ -6,7 +6,6 @@
   "pluginGeneratorProject": "build/PluginGenerator/StarterLockpicksGenerator.csproj",
   "configIniDataPath": "StarterLockpicks/StarterLockpicks.ini",
   "artifactZip": "StarterLockpicks.zip",
-  "fomodArtifactZip": "StarterLockpicks-FOMOD.zip",
   "scriptsSource": "Scripts/Source/User",
   "scriptsOutputNamespace": "User",
   "configIni": "Config/StarterLockpicks.ini",

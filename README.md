@@ -38,11 +38,11 @@ Output: `mods/EyebotHauler/dist/EyebotHauler.zip` (`Data/EyebotHauler.esp`, comp
 
 ## Starter Lockpicks
 
-Separate mod under `mods/StarterLockpicks/` (own scripts, `mod.json`, FOMOD, and `mods/StarterLockpicks/build/PluginGenerator/` for the `.esp`). On a new game, adds **bobby pins** (default **2**). Configure via `Config/StarterLockpicks.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as `StarterLockpicks.zip` and `StarterLockpicks-FOMOD.zip`.
+Separate mod under `mods/StarterLockpicks/` (own scripts, `mod.json`, FOMOD, and `mods/StarterLockpicks/build/PluginGenerator/` for the `.esp`). On a new game, adds **bobby pins** (default **2**). Configure via `Config/StarterLockpicks.ini` (`[Items] Lockpick=`); the build syncs that value into the plugin global. Ships as one **`StarterLockpicks.zip`** FOMOD package (install with MO2/Vortex; manual install: merge `base/Data/` after picking a preset folder, or use the installer).
 
 ## Downloads (GitHub Releases)
 
-Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/releases). Install by merging the zip’s `Data/` folder into your Fallout 4 game directory.
+Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/releases). **Eyebot Hauler:** merge the zip’s `Data/` into your game folder. **Starter Lockpicks:** install the zip via your mod manager (FOMOD); the archive contains `fomod/`, `base/`, and `presets/`.
 
 **Prereleases (automatic on `main`)**
 
@@ -56,7 +56,7 @@ Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/r
 - Or run **Release mod zip** (workflow_dispatch) with mod id + version.
 - Versions starting with `0.` or containing `-` are published as prerelease; use `1.0.0` when you want a stable release.
 
-Each release includes every zip built under `mods/<ModId>/dist/` (plain install + FOMOD for Starter Lockpicks when applicable).
+Each release includes the zip built under `mods/<ModId>/dist/` (FOMOD installer package for Starter Lockpicks).
 
 ## Adding another mod
 

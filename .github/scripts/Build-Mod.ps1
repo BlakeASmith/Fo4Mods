@@ -192,24 +192,28 @@ if ($order.Count -eq 0) {
 Invoke-CapricaCompile -CapricaExe $caprica -SourceDir $src -ImportDir $importBase -FlagsFile $flagsFile -OutDir $scriptsOut -CompileOrder $order
 
 $zipPath = Join-Path $dist $modJson.artifactZip
-if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-$stage = Join-Path $dist 'package'
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
-# Compiled scripts must match plugin script names at Data/Scripts/*.pex (not Source/User).
-# See https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?
-New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Data\Scripts') | Out-Null
-Copy-Item $pluginOut (Join-Path $stage "Data\$($modJson.pluginFile)")
-Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\')
-if ($modJson.configIni -and $modJson.configIniDataPath) {
-    $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
-    $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
-    New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain
-}
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
-Write-Host "Built $zipPath"
+$fomodSrc = Join-Path $RepoRoot "mods\$ModId\fomod"
+$buildFomod = (Test-Path $fomodSrc) -and ($null -ne $modJson.fomodPresetCounts)
 
-if ($modJson.fomodArtifactZip) {
-    $fomodSrc = Join-Path $RepoRoot "mods\$ModId\fomod"
+if (-not $buildFomod) {
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    $stage = Join-Path $dist 'package'
+    if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
+    # Compiled scripts must match plugin script names at Data/Scripts/*.pex (not Source/User).
+    # See https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?
+    New-Item -ItemType Directory -Force -Path (Join-Path $stage 'Data\Scripts') | Out-Null
+    Copy-Item $pluginOut (Join-Path $stage "Data\$($modJson.pluginFile)")
+    Copy-Item "$scriptsOut\*.pex" (Join-Path $stage 'Data\Scripts\')
+    if ($modJson.configIni -and $modJson.configIniDataPath) {
+        $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
+        $iniOut = Join-Path $stage "Data\$($modJson.configIniDataPath)"
+        New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath $iniOut -LockpickCount $lockpickForMain
+    }
+    Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -Force
+    Write-Host "Built $zipPath"
+}
+
+if ($buildFomod) {
     if (-not (Test-Path $fomodSrc)) { throw "FOMOD source missing at $fomodSrc" }
     $iniTemplate = Join-Path $RepoRoot "mods\$ModId\$($modJson.configIni)"
     $fomodStage = Join-Path $dist 'fomod-stage'
@@ -242,8 +246,7 @@ if ($modJson.fomodArtifactZip) {
             New-ConfigIniWithLockpick -TemplatePath $iniTemplate -OutPath (Join-Path $presetRoot $iniDataRel) -LockpickCount $n
         }
     }
-    $fomodZip = Join-Path $dist $modJson.fomodArtifactZip
-    if (Test-Path $fomodZip) { Remove-Item $fomodZip -Force }
-    Compress-Archive -Path (Join-Path $fomodStage '*') -DestinationPath $fomodZip -Force
-    Write-Host "Built $fomodZip"
+    if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
+    Compress-Archive -Path (Join-Path $fomodStage '*') -DestinationPath $zipPath -Force
+    Write-Host "Built FOMOD $zipPath"
 }
