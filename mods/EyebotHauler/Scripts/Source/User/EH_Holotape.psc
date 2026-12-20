@@ -1,8 +1,5 @@
 Scriptname EH_Holotape extends Holotape
 
-EH_MainQuest Property MainQuest Auto
-EH_Constants Property Consts Auto
-
 Event OnRead()
     EH_MainQuest mq = GetMainQuest()
     if !mq
@@ -12,9 +9,6 @@ Event OnRead()
 EndEvent
 
 EH_MainQuest Function GetMainQuest()
-    if MainQuest
-        return MainQuest
-    endif
     Quest q = Game.GetFormFromFile(0x00000802, "EyebotHauler.esp") as Quest
     if !q
         return None
@@ -64,22 +58,15 @@ Function ShowSendMenu(EH_MainQuest mq)
         mq.ShowTravelBusy()
         return
     endif
-    EH_Constants constants = Consts
-    if !constants
-        constants = mq.Consts
-    endif
-    if !constants
-        return
-    endif
     Message send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
     if !send
         return
     endif
     int choice = send.Show()
     if choice == 0
-        mq.SendToBuiltIn(constants.EH_SendDiamondCity)
+        mq.SendToBuiltIn(mq.EH_SendDiamondCity)
     elseif choice == 1
-        mq.SendToBuiltIn(constants.EH_SendGoodneighbor)
+        mq.SendToBuiltIn(mq.EH_SendGoodneighbor)
     elseif choice == 2
         int last = mq.CustomWaitMarkers.Length - 1
         if last >= 0
