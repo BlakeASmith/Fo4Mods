@@ -9,8 +9,8 @@ bool Function IsRunning() native
 Function SetObjectiveDisplayed(int aiObjective, bool abDisplayed) native
 Function RegisterForSingleUpdate(float afInterval) native
 Function UnregisterForUpdate() native
-Function RegisterForMenuOpenCloseEvent() native
-Function UnregisterForMenuOpenCloseEvent() native
+Function RegisterForMenuOpenCloseEvent(string asMenuName = "") native
+Function UnregisterForMenuOpenCloseEvent(string asMenuName = "") native
 Event OnInit()
 EndEvent
 Event OnUpdate()
