@@ -47,6 +47,9 @@ AddMultitoolWeapon(mod, master);
 var multitoolGlobal = mod.Globals.AddNewFloat("SL_MultitoolGrant");
 multitoolGlobal.Data = multitoolGrant;
 
+var deliveryDoneGlobal = mod.Globals.AddNewFloat("SL_DeliveryDone");
+deliveryDoneGlobal.Data = 0;
+
 mod.WriteToBinary(outputPath);
 Console.WriteLine($"Wrote {outputPath} (lockpick={lockpickCount}, preWarMoney={preWarMoneyCount}, multitool={multitoolGrant})");
 
@@ -64,6 +67,8 @@ static void AddMultitoolWeapon(Fallout4Mod mod, ModKey master)
     weapon.AnimationType = Weapon.AnimationTypes.OneHandDagger;
     weapon.Value = 28;
     weapon.Weight = 1.1f;
+    weapon.MajorFlags &= ~Weapon.MajorFlag.NonPlayable;
+    weapon.Flags &= ~Weapon.Flag.NotPlayable;
 }
 
 static string? ArgsIndex(string flag)

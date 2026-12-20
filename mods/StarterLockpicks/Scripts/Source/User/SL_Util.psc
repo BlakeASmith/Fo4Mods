@@ -29,6 +29,21 @@ Form Function GetItemForm(string asItemKey) global
     return None
 EndFunction
 
+bool Function IsDeliveryDone() global
+    GlobalVariable g = Game.GetFormFromFile(0x00000805, "StarterLockpicks.esp") as GlobalVariable
+    if g
+        return g.GetValue() >= 1.0
+    endif
+    return false
+EndFunction
+
+Function MarkDeliveryDone() global
+    GlobalVariable g = Game.GetFormFromFile(0x00000805, "StarterLockpicks.esp") as GlobalVariable
+    if g
+        g.SetValue(1.0)
+    endif
+EndFunction
+
 Function DeliverConfiguredItems(Actor akPlayer) global
     if !akPlayer
         return
