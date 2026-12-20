@@ -6,9 +6,7 @@ VirtualMachineAdapter:
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler Remote Use
-Flags:
-- NoDuration
-- NoDeathDispel
+CastType: FireAndForget
 Archetype:
   MutagenObjectType: MagicEffectArchetype
   Type: Script

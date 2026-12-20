@@ -1,33 +1,29 @@
 Scriptname EH_ControlUseEffect extends ActiveMagicEffect
+{ Aid use handler — patterned after rux616/Portable-Junk-Recycler-Mk-2 PJRM2_EffectManager. }
 
-bool Property MenuQueued = false Auto hidden
+Form Property EH_FormRemote = None Auto hidden
 
 Event OnEffectStart(Actor akTarget, Actor akCaster)
     if !akTarget
         return
     endif
-    Form remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
-    if remote && akTarget.GetItemCount(remote, false) == 0
-        akTarget.AddItem(remote, 1, true)
+    Form remote = EH_FormRemote
+    if !remote
+        remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     endif
     EH_MainQuest mq = GetMainQuest()
-    if mq
-        mq.OpenHolotapeCommandMenu()
-    else
-        MenuQueued = true
-        RegisterForSingleUpdate(3.0)
-    endif
-EndEvent
-
-Event OnUpdate()
-    UnregisterForUpdate()
-    if !MenuQueued
+    if !mq
+        if remote
+            akTarget.AddItem(remote, 1, true)
+        endif
         return
     endif
-    MenuQueued = false
-    EH_MainQuest mq = GetMainQuest()
-    if mq
-        mq.OpenHolotapeCommandMenu()
+    While Utility.IsInMenuMode()
+        Utility.WaitMenuMode(0.1)
+    EndWhile
+    mq.ShowHolotapeCommandMenu()
+    if remote
+        akTarget.AddItem(remote, 1, true)
     endif
 EndEvent
 
