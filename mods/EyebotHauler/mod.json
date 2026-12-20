@@ -1,5 +1,6 @@
 {
   "id": "EyebotHauler",
+  "version": "0.2.2",
   "name": "Eyebot Hauler",
   "pluginFile": "EyebotHauler.esp",
   "spriggitInput": "Plugin/EyebotHauler.esp",
