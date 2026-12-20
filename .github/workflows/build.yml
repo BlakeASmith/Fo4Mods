@@ -7,18 +7,124 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-
 concurrency:
   group: fo4mods-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      EyebotHauler: ${{ steps.filter.outputs.EyebotHauler }}
+      StarterLockpicks: ${{ steps.filter.outputs.StarterLockpicks }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            EyebotHauler:
+              - 'mods/EyebotHauler/**'
+            StarterLockpicks:
+              - 'mods/StarterLockpicks/**'
+
   build:
+    permissions:
+      contents: read
     strategy:
       matrix:
         mod: [StarterLockpicks, EyebotHauler]
     uses: ./.github/workflows/build-mod-reusable.yml
     with:
       mod: ${{ matrix.mod }}
+
+  prerelease:
+    needs: [changes, build]
+    if: |
+      always() &&
+      needs.build.result == 'success' &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.changes.result == 'success'
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        mod: [StarterLockpicks, EyebotHauler]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: gate
+        shell: bash
+        run: |
+          case "${{ matrix.mod }}" in
+            EyebotHauler) changed='${{ needs.changes.outputs.EyebotHauler }}' ;;
+            StarterLockpicks) changed='${{ needs.changes.outputs.StarterLockpicks }}' ;;
+            *) changed='false' ;;
+          esac
+          if [[ "$changed" != "true" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "No changes under mods/${{ matrix.mod }}/; skip prerelease."
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.mod }}-build
+          path: dist
+
+      - if: steps.gate.outputs.skip != 'true'
+        id: meta
+        shell: bash
+        run: |
+          set -euo pipefail
+          MOD="${{ matrix.mod }}"
+          VER="$(python3 -c "import json; print(json.load(open('mods/$MOD/mod.json'))['version'])")"
+          if [[ -z "$VER" ]]; then
+            echo "mods/$MOD/mod.json missing version"
+            exit 1
+          fi
+          echo "mod=$MOD" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "tag=${MOD}-pre-${VER}" >> "$GITHUB_OUTPUT"
+
+      - if: steps.gate.outputs.skip != 'true'
+        name: Publish rolling prerelease
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          MOD="${{ steps.meta.outputs.mod }}"
+          VER="${{ steps.meta.outputs.version }}"
+          TAG="${{ steps.meta.outputs.tag }}"
+          TITLE="${MOD} ${VER} (prerelease)"
+          NOTES="Automatic prerelease from commit ${GITHUB_SHA} on main.
+
+          Install: unzip into your Fallout 4 game folder so Data/ merges with your install.
+          Bump version in mods/${MOD}/mod.json for a new prerelease line.
+          Push tag ${MOD}-v${VER} for a tagged GitHub release."
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -fa "$TAG" -m "$TITLE" "$GITHUB_SHA"
+          git push -f origin "refs/tags/$TAG"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.zip --clobber
+          else
+            gh release create "$TAG" dist/*.zip \
+              --prerelease \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --target "$GITHUB_SHA"
+          fi

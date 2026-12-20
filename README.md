@@ -44,10 +44,17 @@ Separate mod under `mods/StarterLockpicks/` (own scripts, `mod.json`, FOMOD, and
 
 Published zips are on [GitHub Releases](https://github.com/BlakeASmith/Fo4Mods/releases). Install by merging the zip’s `Data/` folder into your Fallout 4 game directory.
 
-**Cut a release**
+**Prereleases (automatic on `main`)**
 
-- Push an annotated tag: `StarterLockpicks-v0.1.0` or `EyebotHauler-v0.1.0` (pattern `<ModId>-v<semver>`).
-- Or run the **Release mod zip** workflow (Actions → workflow_dispatch) with mod id + version.
+- Set `version` in `mods/<ModId>/mod.json`.
+- After a successful build, CI publishes or refreshes a rolling prerelease tagged `<ModId>-pre-<version>` (only when that mod’s folder changed).
+- Download the latest zip from [Releases](https://github.com/BlakeASmith/Fo4Mods/releases); prereleases stay marked as prerelease on GitHub.
+
+**Tagged release**
+
+- Push a tag: `StarterLockpicks-v0.1.0` or `EyebotHauler-v0.2.2` (pattern `<ModId>-v<semver>`).
+- Or run **Release mod zip** (workflow_dispatch) with mod id + version.
+- Versions starting with `0.` or containing `-` are published as prerelease; use `1.0.0` when you want a stable release.
 
 Each release includes every zip built under `mods/<ModId>/dist/` (plain install + FOMOD for Starter Lockpicks when applicable).
 
