@@ -1,16 +1,16 @@
 {
   "id": "StarterLockpicks",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "name": "Starter Lockpicks",
   "pluginFile": "StarterLockpicks.esp",
   "pluginGeneratorProject": "build/PluginGenerator/StarterLockpicksGenerator.csproj",
   "configIniDataPath": "StarterLockpicks/StarterLockpicks.ini",
   "artifactZip": "StarterLockpicks.zip",
-  "fomodArtifactZip": "StarterLockpicks-FOMOD.zip",
   "scriptsSource": "Scripts/Source/User",
   "scriptsOutputNamespace": "User",
   "configIni": "Config/StarterLockpicks.ini",
   "fomodPresetCounts": [0, 2, 5, 10, 15, 20],
+  "fomodPreWarMoneyCounts": [0, 15, 30, 60],
   "compileOrder": [
     "SL_Util.psc",
     "SL_MainQuest.psc"

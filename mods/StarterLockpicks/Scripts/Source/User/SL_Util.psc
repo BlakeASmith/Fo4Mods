@@ -7,12 +7,18 @@ int Function GetItemCount(string asItemKey) global
     if asItemKey == "Lockpick" || asItemKey == "BobbyPin" || asItemKey == "Bobbypin"
         return GetLockpickCount()
     endif
+    if asItemKey == "PreWarMoney" || asItemKey == "PrewarMoney" || asItemKey == "Pre-WarMoney"
+        return GetPreWarMoneyCount()
+    endif
     return 0
 EndFunction
 
 Form Function GetItemForm(string asItemKey) global
     if asItemKey == "Lockpick" || asItemKey == "BobbyPin" || asItemKey == "Bobbypin"
         return Game.GetFormFromFile(0x0000000A, "Fallout4.esm")
+    endif
+    if asItemKey == "PreWarMoney" || asItemKey == "PrewarMoney" || asItemKey == "Pre-WarMoney"
+        return Game.GetFormFromFile(0x0000037F, "Fallout4.esm")
     endif
     return None
 EndFunction
@@ -22,6 +28,7 @@ Function DeliverConfiguredItems(Actor akPlayer) global
         return
     endif
     GiveConfiguredItem(akPlayer, "Lockpick")
+    GiveConfiguredItem(akPlayer, "PreWarMoney")
 EndFunction
 
 Function GiveConfiguredItem(Actor akPlayer, string asItemKey) global
@@ -41,4 +48,12 @@ int Function GetLockpickCount() global
         return g.GetValue() as int
     endif
     return 2
+EndFunction
+
+int Function GetPreWarMoneyCount() global
+    GlobalVariable g = Game.GetFormFromFile(0x00000801, "StarterLockpicks.esp") as GlobalVariable
+    if g
+        return g.GetValue() as int
+    endif
+    return 0
 EndFunction
