@@ -116,15 +116,21 @@ function Get-BuiltPluginGeneratorExe {
     if ($script:PluginGeneratorExeByProject.ContainsKey($projectPath)) {
         return $script:PluginGeneratorExeByProject[$projectPath]
     }
-    & dotnet build $projectPath -c Release --nologo -v:q
+    & dotnet build $projectPath -c Release --nologo -v:q *> $null
     if ($LASTEXITCODE -ne 0) { throw "PluginGenerator build failed ($projectPath)" }
+    $projDir = Split-Path $projectPath -Parent
     $projName = [IO.Path]::GetFileNameWithoutExtension($projectPath)
-    $exe = Get-ChildItem (Join-Path (Split-Path $projectPath -Parent) 'bin/Release') -Recurse -Filter "$projName.exe" |
-        Sort-Object FullName -Descending |
-        Select-Object -First 1
-    if (-not $exe) { throw "PluginGenerator exe not found after build ($projName)" }
-    $script:PluginGeneratorExeByProject[$projectPath] = $exe.FullName
-    return $exe.FullName
+    $tfm = 'net10.0'
+    foreach ($line in Get-Content $projectPath) {
+        if ($line -match '<TargetFramework>\s*(?<tfm>[^<]+)\s*</TargetFramework>') {
+            $tfm = $Matches.tfm.Trim()
+            break
+        }
+    }
+    $exePath = Join-Path $projDir "bin\Release\$tfm\$projName.exe"
+    if (-not (Test-Path $exePath)) { throw "PluginGenerator exe not found after build ($exePath)" }
+    $script:PluginGeneratorExeByProject[$projectPath] = $exePath
+    return $exePath
 }
 
 $script:PluginGeneratorExeByProject = @{}
