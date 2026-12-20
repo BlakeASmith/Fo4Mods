@@ -4,7 +4,7 @@
 
 - The hauler does **not** follow the player. It **waits** at destinations.
 - Release zip ships `Data/Scripts/*.pex` (not under `Scripts/Source` or a `User` subfolder); plugin script names are un-namespaced (`EH_MainQuest`, etc.). See [CK Papyrus FAQs — compiled script location](https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?).
-- Commands from favoritable **Aid** item **Eyebot Hauler Remote** (`000800`, SKK-style): ingestible applies magic effect `EH_ControlUseME` → `EH_ControlUseEffect` re-grants the remote and opens the command menu on the quest (short defer so Pip-Boy can close). Auto-granted by `EH_MainQuest`; re-grants on location change (SKK Fast Start).
+- Commands from favoritable **Aid** item **Eyebot Hauler Remote** (`000800`): ingestible → MGEF `EH_ControlUseME` (`CastType: FireAndForget`, archetype **Script**) → `EH_ControlUseEffect` waits out Pip-Boy with `Utility.WaitMenuMode`, calls `EH_MainQuest.ShowHolotapeCommandMenu()`, then re-adds the remote (consumable). **Reference:** [Portable Junk Recycler Mk 2](https://github.com/rux616/Portable-Junk-Recycler-Mk-2) (`PJRM2_Item.yaml` + `PJRM2_Effect.yaml` + `PJRM2_EffectManager.psc`). Auto-granted by `EH_MainQuest`; re-grants on location change (SKK bootstrap pattern).
 - First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.
