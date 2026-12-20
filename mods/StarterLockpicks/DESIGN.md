@@ -45,7 +45,7 @@ New `[Items]` keys must be documented here before implementation.
 
 ## How delivery works today (implementation)
 
-- A **start-enabled quest** runs once per save and calls `AddItem` (see `SL_MainQuest.psc` / `SL_Util.psc`). Idempotency: quest stage **10** set before `AddItem`, plus global `SL_DeliveryDone` (`0x805`).
+- A **start-enabled quest** grants after MQ101 pre-war clears (`IsPlayerReadyForGrant`), not during mirror startup. Idempotency: quest `SL_DeliveryLocked` plus global `SL_DeliveryDone` (`0x805`) before `AddItem` (no quest stages — `SetStage` is latent and unsafe at startup).
 - Counts come from **`StarterLockpicks.ini`** at build time (synced into plugin globals) and from **FOMOD presets** for lockpicks / pre-War money.
 
 ## Alternate starts and mid-save install

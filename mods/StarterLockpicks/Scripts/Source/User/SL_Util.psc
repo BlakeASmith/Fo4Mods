@@ -29,6 +29,17 @@ Form Function GetItemForm(string asItemKey) global
     return None
 EndFunction
 
+bool Function IsPlayerReadyForGrant() global
+    if !Game.GetPlayer()
+        return false
+    endif
+    Quest mq101 = Game.GetFormFromFile(0x0001ED86, "Fallout4.esm") as Quest
+    if !mq101 || !mq101.IsRunning()
+        return true
+    endif
+    return mq101.GetCurrentStageID() > 0
+EndFunction
+
 bool Function IsDeliveryDone() global
     GlobalVariable g = Game.GetFormFromFile(0x00000805, "StarterLockpicks.esp") as GlobalVariable
     if g
