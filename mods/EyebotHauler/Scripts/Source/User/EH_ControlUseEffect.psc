@@ -2,7 +2,7 @@ Scriptname EH_ControlUseEffect extends ActiveMagicEffect
 { PJRM2-style: VMAD properties, menu from OnEffectStart, re-add aid only at end. }
 
 Actor Property PlayerRef Auto Mandatory
-Potion Property ControlRemote Auto Mandatory
+Form Property ControlRemote Auto Mandatory
 Quest Property EH_MainQuestRef Auto Mandatory
 Message Property MsgRoot Auto Mandatory
 Message Property MsgRootDebug Auto
@@ -46,12 +46,12 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
         root.Show()
     endif
 
-    Potion remote = ControlRemote
+    Form remote = ControlRemote
     if !remote
-        remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp") as Potion
+        remote = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     endif
     if remote
-        player.AddItem(remote as Form, 1, true)
+        player.AddItem(remote, 1, true)
     endif
 EndEvent
 
