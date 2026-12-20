@@ -9,7 +9,6 @@ Name:
 Flags:
 - NoDuration
 - NoDeathDispel
-CastType: ConstantEffect
-TargetType: Self
 Archetype:
   MutagenObjectType: MagicEffectArchetype
+  Type: Script

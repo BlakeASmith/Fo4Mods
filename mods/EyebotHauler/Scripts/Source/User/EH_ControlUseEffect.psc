@@ -12,9 +12,6 @@ Event OnEffectStart(Actor akTarget, Actor akCaster)
     if !q
         return
     endif
-    if !q.IsRunning()
-        q.Start()
-    endif
     EH_MainQuest mq = q as EH_MainQuest
     if mq
         mq.OpenHolotapeCommandMenu()
