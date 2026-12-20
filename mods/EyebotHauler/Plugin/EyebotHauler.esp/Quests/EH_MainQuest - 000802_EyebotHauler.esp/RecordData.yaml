@@ -3,11 +3,18 @@ EditorID: EH_MainQuest
 VirtualMachineAdapter:
   Scripts:
   - Name: EH_MainQuest
-  Script:
-    Name: ''
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler
 Data:
   Flags:
   - StartGameEnabled
+Aliases:
+- MutagenObjectType: QuestReferenceAlias
+  Name: Player
+  Flags:
+  - AllowReuseInQuest
+  UniqueActor: 000014:Fallout4.esm
+  VirtualMachineAdapter:
+    Scripts:
+    - Name: EH_PlayerAlias

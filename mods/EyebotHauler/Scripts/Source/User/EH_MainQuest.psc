@@ -28,20 +28,45 @@ Message Property MsgAddedLocation Auto
 Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
 
+int Property BootPasses = 0 Auto hidden
+
 Event OnInit()
-    RegisterForRemoteEvent(Game.GetPlayer(), "OnPlayerLoadGame")
+    BootPasses = 0
+    RegisterPlayerEvents()
     Startup()
+    RegisterForSingleUpdate(2.0)
+EndEvent
+
+Event OnUpdate()
+    BootPasses += 1
+    Startup()
+    if BootPasses < 8
+        RegisterForSingleUpdate(2.0)
+    else
+        UnregisterForUpdate()
+    endif
 EndEvent
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
+    BootPasses = 0
+    RegisterPlayerEvents()
     Startup()
+    RegisterForSingleUpdate(2.0)
 EndEvent
+
+Function RegisterPlayerEvents()
+    Actor player = Game.GetPlayer()
+    if !player
+        return
+    endif
+    RegisterForRemoteEvent(player, "OnPlayerLoadGame")
+    RegisterForRemoteEvent(player, "OnLocationChange")
+EndFunction
 
 Function Startup()
     if !IsRunning()
         Start()
     endif
-    RegisterForRemoteEvent(Game.GetPlayer(), "OnLocationChange")
     GrantControlHolotapeIfNeeded()
 EndFunction
 

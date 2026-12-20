@@ -7,7 +7,11 @@ Function RegisterForRemoteEvent(ObjectReference akSender, string asEventName) na
 Function Start() native
 bool Function IsRunning() native
 Function SetObjectiveDisplayed(int aiObjective, bool abDisplayed) native
+Function RegisterForSingleUpdate(float afInterval) native
+Function UnregisterForUpdate() native
 Event OnInit()
+EndEvent
+Event OnUpdate()
 EndEvent
 Event OnTimerGameTime(int aiTimerID)
 EndEvent
