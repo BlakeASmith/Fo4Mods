@@ -67,10 +67,20 @@ Function RegisterPlayerEvents()
 EndFunction
 
 Function Startup()
+    EnsureRunningAndGrantRemote()
+EndFunction
+
+Function EnsureRunningAndGrantRemote()
     if !IsRunning()
         Start()
     endif
     GrantControlHolotapeIfNeeded()
+EndFunction
+
+Function EnsureRunningOnly()
+    if !IsRunning()
+        Start()
+    endif
 EndFunction
 
 Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLoc)
