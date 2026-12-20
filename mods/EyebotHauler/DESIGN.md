@@ -4,7 +4,8 @@
 
 - The hauler does **not** follow the player. It **waits** at destinations.
 - Release zip ships `Data/Scripts/*.pex` (not under `Scripts/Source` or a `User` subfolder); plugin script names are un-namespaced (`EH_MainQuest`, etc.). See [CK Papyrus FAQs — compiled script location](https://fallout.wiki/wiki/Resource:Creation_Kit/Papyrus_FAQs#Where_should_compiled_scripts_be_placed?).
-- Commands from favoritable **Aid** item **Eyebot Hauler Remote** (`000815`; legacy `000800` holotape/aid removed on load): ingestible → MGEF `EH_ControlUseME` → `EH_ControlUseEffect` calls `Utility.WaitMenuMode`, `EH_MainQuest.ShowHolotapeCommandMenu`, then re-adds `000815`. **Reference:** PJRM2 `PJRM2_EffectManager.psc`. Auto-granted by `EH_MainQuest` after `MigrateLegacyControlRemote`.
+- **Holotape** `EH_ControlHolotape` (`000816`) restored — **play** opens menu (known-good path). **Aid** `000815` remains for favorite/hotkey (Stimpak mesh, MGEF script). Legacy `000800` stripped on load.
+- Commands from favoritable **Aid** (`000815`) and/or holotape (`000816`): ingestible → MGEF `EH_ControlUseME` → `EH_ControlUseEffect` calls `Utility.WaitMenuMode`, `EH_MainQuest.ShowHolotapeCommandMenu`, then re-adds `000815`. **Reference:** PJRM2 `PJRM2_EffectManager.psc`. Auto-granted by `EH_MainQuest` after `MigrateLegacyControlRemote`.
 - First spawn happens when you **send** the hauler somewhere.
 - **Travel** uses game-time timers (`EH_TravelGameTimeHours`, default 4h). While traveling the actor is **disabled** (hidden); optional brief `MoveTo` away from the player first.
 - **No new commands** (send, mark, workshop unload) while `IsTraveling()`.

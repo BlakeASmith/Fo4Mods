@@ -1,0 +1,10 @@
+FormKey: 000816:EyebotHauler.esp
+EditorID: EH_ControlHolotape
+VirtualMachineAdapter:
+  Scripts:
+  - Name: EH_Holotape
+Name:
+  TargetLanguage: English
+  Value: Eyebot Hauler Remote (holotape)
+Data:
+  MutagenObjectType: HolotapeProgram
