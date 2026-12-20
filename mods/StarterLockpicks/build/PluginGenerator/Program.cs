@@ -68,8 +68,7 @@ static void AddMultitoolWeapon(Fallout4Mod mod, ModKey master)
     weapon.Value = 28;
     weapon.Weight = 1.1f;
     weapon.MajorFlags &= ~Weapon.MajorFlag.NonPlayable;
-    if (weapon.Data != null)
-        weapon.Data.Flags &= ~Weapon.Flag.NotPlayable;
+    weapon.Flags &= ~Weapon.Flag.NotPlayable;
 }
 
 static string? ArgsIndex(string flag)
