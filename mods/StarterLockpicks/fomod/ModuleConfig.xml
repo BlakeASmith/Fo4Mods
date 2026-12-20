@@ -23,8 +23,8 @@
     </installStep>
     <installStep name="Install">
       <files>
-        <folder source="base" destination="" priority="1" />
-        <folder source="presets\2-15" destination="" priority="2">
+        <folder source="Data" destination="Data" priority="1" />
+        <folder source="presets\2-15\Data" destination="Data" priority="2">
           <condition>
             <dependencies>
               <dependency descriptor="BobbyPinCount" value="2"/>
