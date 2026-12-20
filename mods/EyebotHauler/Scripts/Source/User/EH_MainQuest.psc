@@ -23,13 +23,15 @@ ObjectReference[] Property CustomWaitMarkers Auto
 string[] Property CustomWaitLabels Auto
 
 Activator Property WaitMarkerBase Auto
+Message Property MsgRoot Auto
+Message Property MsgRootDebug Auto
+Message Property MsgSendTo Auto
 Message Property MsgTravelBusy Auto
 Message Property MsgAddedLocation Auto
 Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
 
 int Property BootPasses = 0 Auto hidden
-bool Property CommandMenuPending = false Auto hidden
 
 Event OnInit()
     BootPasses = 0
@@ -39,13 +41,6 @@ Event OnInit()
 EndEvent
 
 Event OnUpdate()
-    if CommandMenuPending
-        TryShowScheduledCommandMenu()
-        if CommandMenuPending
-            RegisterForSingleUpdate(0.25)
-        endif
-        return
-    endif
     BootPasses += 1
     Startup()
     if BootPasses < 8
@@ -90,40 +85,30 @@ Function GrantControlHolotapeIfNeeded()
     endif
 EndFunction
 
-Function ScheduleCommandMenu()
-    CommandMenuPending = true
-    RegisterForMenuOpenCloseEvent("PipboyMenu")
-    RegisterForMenuOpenCloseEvent("FavoritesMenu")
-    RegisterForSingleUpdate(0.25)
-EndFunction
-
-Function TryShowScheduledCommandMenu()
-    if !CommandMenuPending
-        return
-    endif
-    if Utility.IsInMenuMode()
-        return
-    endif
-    CommandMenuPending = false
-    UnregisterForMenuOpenCloseEvent("PipboyMenu")
-    UnregisterForMenuOpenCloseEvent("FavoritesMenu")
-    Utility.WaitMenuMode(0.15)
-    ShowHolotapeCommandMenu()
-EndFunction
-
 Function ShowHolotapeCommandMenu()
+    bool debugMenu = IsDebugMenuEnabled()
     Message root = None
-    if IsDebugMenuEnabled()
-        root = Game.GetFormFromFile(0x0000080F, "EyebotHauler.esp") as Message
+    if debugMenu && MsgRootDebug
+        root = MsgRootDebug
+    endif
+    if !root && MsgRoot
+        root = MsgRoot
     endif
     if !root
-        root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+        if debugMenu
+            root = Game.GetFormFromFile(0x0000080F, "EyebotHauler.esp") as Message
+        endif
+        if !root
+            root = Game.GetFormFromFile(0x0000080A, "EyebotHauler.esp") as Message
+        endif
     endif
     if !root
         return
     endif
-    bool debugMenu = IsDebugMenuEnabled()
-    int choice = root.Show()
+    ApplyRootMenuChoice(root.Show(), debugMenu)
+EndFunction
+
+Function ApplyRootMenuChoice(int choice, bool debugMenu)
     if debugMenu
         if choice == 4
             DebugSpawnHaulerAtPlayer()
@@ -150,7 +135,10 @@ Function ShowHolotapeSendMenu()
         ShowTravelBusy()
         return
     endif
-    Message send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
+    Message send = MsgSendTo
+    if !send
+        send = Game.GetFormFromFile(0x0000080B, "EyebotHauler.esp") as Message
+    endif
     if !send
         return
     endif
@@ -384,15 +372,6 @@ Function RequestWorkshopDrop()
         MsgDropStarted.Show()
     endif
 EndFunction
-
-Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
-    if !CommandMenuPending || abOpening
-        return
-    endif
-    if asMenuName == "PipboyMenu" || asMenuName == "FavoritesMenu"
-        TryShowScheduledCommandMenu()
-    endif
-EndEvent
 
 Event OnTimerGameTime(int aiTimerID)
     if aiTimerID != 1
