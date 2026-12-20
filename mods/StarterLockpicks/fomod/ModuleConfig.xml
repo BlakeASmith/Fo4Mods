@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated at build time for matrix presets; this copy is the default single-option fallback. -->
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/ModOrganizer2/modorganizer-basic_installer/master/dtd/ModuleConfig3.0.xsd">
   <moduleName>Starter Lockpicks</moduleName>
   <installSteps order="Explicit">
@@ -6,24 +7,16 @@
       <optionalFileGroups order="Explicit">
         <group name="BobbyPinCount" type="SelectExactlyOne">
           <plugins order="Explicit">
-            <plugin name="0">
-              <description>0 — no bobby pins</description>
-            </plugin>
-            <plugin name="2">
-              <description>2 — default</description>
-            </plugin>
-            <plugin name="5">
-              <description>5</description>
-            </plugin>
-            <plugin name="10">
-              <description>10</description>
-            </plugin>
-            <plugin name="15">
-              <description>15</description>
-            </plugin>
-            <plugin name="20">
-              <description>20</description>
-            </plugin>
+            <plugin name="2"><description>2 — default</description></plugin>
+          </plugins>
+        </group>
+      </optionalFileGroups>
+    </installStep>
+    <installStep name="Pre-War money">
+      <optionalFileGroups order="Explicit">
+        <group name="PreWarMoney" type="SelectExactlyOne">
+          <plugins order="Explicit">
+            <plugin name="15"><description>15 — default (wallet)</description></plugin>
           </plugins>
         </group>
       </optionalFileGroups>
@@ -31,34 +24,12 @@
     <installStep name="Install">
       <files>
         <folder source="base" destination="" priority="1" />
-        <folder source="presets\0" destination="" priority="2">
+        <folder source="presets\2-15" destination="" priority="2">
           <condition>
-            <dependencies descriptor="BobbyPinCount"><type name="EqualTo"><value>0</value></type></dependencies>
-          </condition>
-        </folder>
-        <folder source="presets\2" destination="" priority="2">
-          <condition>
-            <dependencies descriptor="BobbyPinCount"><type name="EqualTo"><value>2</value></type></dependencies>
-          </condition>
-        </folder>
-        <folder source="presets\5" destination="" priority="2">
-          <condition>
-            <dependencies descriptor="BobbyPinCount"><type name="EqualTo"><value>5</value></type></dependencies>
-          </condition>
-        </folder>
-        <folder source="presets\10" destination="" priority="2">
-          <condition>
-            <dependencies descriptor="BobbyPinCount"><type name="EqualTo"><value>10</value></type></dependencies>
-          </condition>
-        </folder>
-        <folder source="presets\15" destination="" priority="2">
-          <condition>
-            <dependencies descriptor="BobbyPinCount"><type name="EqualTo"><value>15</value></type></dependencies>
-          </condition>
-        </folder>
-        <folder source="presets\20" destination="" priority="2">
-          <condition>
-            <dependencies descriptor="BobbyPinCount"><type name="EqualTo"><value>20</value></type></dependencies>
+            <dependencies>
+              <dependency descriptor="BobbyPinCount" value="2"/>
+              <dependency descriptor="PreWarMoney" value="15"/>
+            </dependencies>
           </condition>
         </folder>
       </files>

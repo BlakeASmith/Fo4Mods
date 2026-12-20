@@ -16,13 +16,21 @@ mod.ModHeader.Description = "Standalone Eyebot pack-mule companion.";
 var master = ModKey.FromFileName("Fallout4.esm");
 FormKey Vanilla(uint id) => new(master, id);
 
-var holotape = mod.Holotapes.AddNew("EH_RecallHolotape");
-holotape.Name = "Eyebot Hauler Control";
-holotape.Data = new HolotapeProgram();
-holotape.VirtualMachineAdapter = new VirtualMachineAdapter
+var controlMgef = mod.MagicEffects.AddNew("EH_ControlUseME");
+controlMgef.Name = "Eyebot Hauler Remote Use";
+controlMgef.Flags = MagicEffect.Flag.NoDeathDispel | MagicEffect.Flag.NoDuration;
+controlMgef.CastType = CastType.ConstantEffect;
+controlMgef.TargetType = TargetType.Self;
+controlMgef.VirtualMachineAdapter = new VirtualMachineAdapter
 {
-    Scripts = { new ScriptEntry { Name = "EH_Holotape" } }
+    Scripts = { new ScriptEntry { Name = "EH_ControlUseEffect" } }
 };
+
+var controlAid = mod.Ingestibles.AddNew("EH_ControlRemote");
+controlAid.Name = "Eyebot Hauler Remote";
+var controlUse = new Effect { Data = new EffectData() };
+controlUse.BaseEffect.SetTo(controlMgef);
+controlAid.Effects.Add(controlUse);
 
 var eyebot = mod.Npcs.AddNew("EH_HaulerEyebot");
 eyebot.Name = "Pack Hauler";
