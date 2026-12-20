@@ -5,4 +5,5 @@ Name:
   Value: Eyebot Hauler Remote
 Effects:
 - BaseEffect: 000814:EyebotHauler.esp
-  Data: {}
+  Data:
+    Magnitude: 1

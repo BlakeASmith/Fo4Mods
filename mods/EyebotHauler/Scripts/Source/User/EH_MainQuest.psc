@@ -40,8 +40,7 @@ EndEvent
 
 Event OnUpdate()
     if HolotapeMenuPending
-        HolotapeMenuPending = false
-        ShowHolotapeCommandMenu()
+        TryFinishHolotapeCommandMenu()
         if BootPasses < 8
             RegisterForSingleUpdate(2.0)
         endif
@@ -93,7 +92,17 @@ EndFunction
 
 Function OpenHolotapeCommandMenu()
     HolotapeMenuPending = true
-    RegisterForSingleUpdate(0.25)
+    RegisterForMenuOpenCloseEvent()
+    RegisterForSingleUpdate(3.0)
+EndFunction
+
+Function TryFinishHolotapeCommandMenu()
+    if !HolotapeMenuPending
+        return
+    endif
+    HolotapeMenuPending = false
+    UnregisterForMenuOpenCloseEvent()
+    ShowHolotapeCommandMenu()
 EndFunction
 
 Function ShowHolotapeCommandMenu()
@@ -369,6 +378,15 @@ Function RequestWorkshopDrop()
         MsgDropStarted.Show()
     endif
 EndFunction
+
+Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
+    if !HolotapeMenuPending || abOpening
+        return
+    endif
+    if asMenuName == "PipboyMenu" || asMenuName == "PipboyMenus" || asMenuName == "FavoritesMenu"
+        TryFinishHolotapeCommandMenu()
+    endif
+EndEvent
 
 Event OnTimerGameTime(int aiTimerID)
     if aiTimerID != 1
