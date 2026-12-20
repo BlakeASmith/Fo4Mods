@@ -14,7 +14,7 @@ Event Actor.OnPlayerLoadGame(Actor akSender)
 EndEvent
 
 Function TryDeliver()
-    if GetStage() == 10
+    if GetCurrentStageID() >= 10
         return
     endif
     if SL_Util.IsDeliveryDone()
