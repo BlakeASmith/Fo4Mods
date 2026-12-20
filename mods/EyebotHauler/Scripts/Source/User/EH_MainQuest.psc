@@ -32,6 +32,7 @@ Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
 
 int Property BootPasses = 0 Auto hidden
+bool Property CommandMenuQueued = false Auto hidden
 
 Event OnInit()
     BootPasses = 0
@@ -41,6 +42,10 @@ Event OnInit()
 EndEvent
 
 Event OnUpdate()
+    if CommandMenuQueued
+        TryShowQueuedCommandMenu()
+        return
+    endif
     BootPasses += 1
     Startup()
     if BootPasses < 8
@@ -49,6 +54,26 @@ Event OnUpdate()
         UnregisterForUpdate()
     endif
 EndEvent
+
+Function EnqueueCommandMenu()
+    CommandMenuQueued = true
+    DbgTrace("Remote: queue command menu")
+    RegisterForSingleUpdate(0.3)
+EndFunction
+
+Function TryShowQueuedCommandMenu()
+    if !CommandMenuQueued
+        return
+    endif
+    if Utility.IsInMenuMode()
+        RegisterForSingleUpdate(0.2)
+        return
+    endif
+    CommandMenuQueued = false
+    Utility.WaitMenuMode(0.25)
+    DbgTrace("Remote: show command menu")
+    ShowHolotapeCommandMenu()
+EndFunction
 
 Event Actor.OnPlayerLoadGame(Actor akSender)
     BootPasses = 0
@@ -88,10 +113,19 @@ Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLo
 EndEvent
 
 Function GrantControlHolotapeIfNeeded()
+    if CommandMenuQueued
+        return
+    endif
     Actor player = Game.GetPlayer()
     Form holotape = Game.GetFormFromFile(0x00000800, "EyebotHauler.esp")
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
+    endif
+EndFunction
+
+Function DbgTrace(string asMsg)
+    if IsDebugMenuEnabled()
+        Debug.Notification(asMsg)
     endif
 EndFunction
 

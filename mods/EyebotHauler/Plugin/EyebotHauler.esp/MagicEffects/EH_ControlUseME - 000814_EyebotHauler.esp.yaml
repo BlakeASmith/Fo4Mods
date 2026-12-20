@@ -13,12 +13,6 @@ VirtualMachineAdapter:
     - MutagenObjectType: ScriptObjectProperty
       Name: EH_MainQuestRef
       Object: 000802:EyebotHauler.esp
-    - MutagenObjectType: ScriptObjectProperty
-      Name: MsgRoot
-      Object: 00080A:EyebotHauler.esp
-    - MutagenObjectType: ScriptObjectProperty
-      Name: MsgRootDebug
-      Object: 00080F:EyebotHauler.esp
 Name:
   TargetLanguage: English
   Value: Eyebot Hauler Remote Use
