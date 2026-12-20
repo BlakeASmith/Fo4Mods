@@ -29,8 +29,6 @@ Message Property MsgNoHauler Auto
 Message Property MsgDropStarted Auto
 
 int Property BootPasses = 0 Auto hidden
-bool Property HolotapeMenuPending = false Auto hidden
-bool Property HolotapeMenuFallbackDue = false Auto hidden
 
 Event OnInit()
     BootPasses = 0
@@ -40,11 +38,6 @@ Event OnInit()
 EndEvent
 
 Event OnUpdate()
-    if HolotapeMenuFallbackDue
-        HolotapeMenuFallbackDue = false
-        TryFinishHolotapeCommandMenu()
-        return
-    endif
     BootPasses += 1
     Startup()
     if BootPasses < 8
@@ -87,25 +80,6 @@ Function GrantControlHolotapeIfNeeded()
     if holotape && player.GetItemCount(holotape, false) == 0
         player.AddItem(holotape, 1, true)
     endif
-EndFunction
-
-Function OpenHolotapeCommandMenu()
-    HolotapeMenuPending = true
-    HolotapeMenuFallbackDue = true
-    RegisterForMenuOpenCloseEvent("PipboyMenu")
-    RegisterForMenuOpenCloseEvent("FavoritesMenu")
-    RegisterForSingleUpdate(3.0)
-EndFunction
-
-Function TryFinishHolotapeCommandMenu()
-    if !HolotapeMenuPending
-        return
-    endif
-    HolotapeMenuPending = false
-    HolotapeMenuFallbackDue = false
-    UnregisterForMenuOpenCloseEvent("PipboyMenu")
-    UnregisterForMenuOpenCloseEvent("FavoritesMenu")
-    ShowHolotapeCommandMenu()
 EndFunction
 
 Function ShowHolotapeCommandMenu()
@@ -381,15 +355,6 @@ Function RequestWorkshopDrop()
         MsgDropStarted.Show()
     endif
 EndFunction
-
-Event OnMenuOpenCloseEvent(string asMenuName, bool abOpening)
-    if !HolotapeMenuPending || abOpening
-        return
-    endif
-    if asMenuName == "PipboyMenu" || asMenuName == "FavoritesMenu"
-        TryFinishHolotapeCommandMenu()
-    endif
-EndEvent
 
 Event OnTimerGameTime(int aiTimerID)
     if aiTimerID != 1

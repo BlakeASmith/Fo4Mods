@@ -20,23 +20,23 @@ Event Actor.OnLocationChange(Actor akSender, Location akOldLoc, Location akNewLo
 EndEvent
 
 Function Bootstrap(Actor player)
-  if !player
-    return
-  endif
-  EH_MainQuest mq = GetOwningQuest() as EH_MainQuest
-  if mq
-    mq.Startup()
-    return
-  endif
-  Quest q = Game.GetFormFromFile(0x00000802, "EyebotHauler.esp") as Quest
-  if !q
-    return
-  endif
-  if !q.IsRunning()
-    q.Start()
-  endif
-  mq = q as EH_MainQuest
-  if mq
-    mq.Startup()
-  endif
+    if !player
+        return
+    endif
+    EH_MainQuest mq = GetOwningQuest() as EH_MainQuest
+    if mq
+        mq.Startup()
+        return
+    endif
+    Quest q = Game.GetFormFromFile(0x00000802, "EyebotHauler.esp") as Quest
+    if !q
+        return
+    endif
+    if !q.IsRunning()
+        q.Start()
+    endif
+    mq = q as EH_MainQuest
+    if mq
+        mq.Startup()
+    endif
 EndFunction
